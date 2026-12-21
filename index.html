@@ -933,6 +933,15 @@ body.status-mode #s-status{display:block}
       <button class="btn sm" id="resetFontsBtn" type="button">รีเซ็ตฟอนต์กลับมาค่าเดิม</button>
     </div>
 
+    <h3>ชื่อบนแท็บเบราว์เซอร์</h3>
+    <div class="font-box">
+      <small>ชื่อที่โชว์บนแท็บเบราว์เซอร์ (แยกจากชื่อร้าน) เว้นว่าง = ใช้ชื่อที่ตั้งไว้ในโค้ด &lt;title&gt;</small>
+      <input id="edTabTitle" maxlength="60" placeholder="ชื่อบนแท็บ">
+      <div class="cp" style="margin-top:8px">
+        <button class="btn sm" id="saveTabTitleBtn" type="button">บันทึกชื่อบนแท็บ</button>
+      </div>
+    </div>
+
     <h3>แก้ไขชื่อแท็บเมนู</h3>
     <div class="font-box">
       <small>พิมพ์ชื่อใหม่ของแต่ละแท็บ (เว้นว่าง = ใช้ชื่อเดิม)</small>
@@ -2168,7 +2177,7 @@ function curProfile(){
 }
 function renderShopInfo(){
   var pr=curProfile();
-  document.title=pr.name+' · รีวิวร้าน';$('shopName').textContent=pr.name;$('bio').textContent=pr.bio;$('hours').textContent=pr.hours;$('place').textContent=pr.place;
+  $('shopName').textContent=pr.name;$('bio').textContent=pr.bio;$('hours').textContent=pr.hours;$('place').textContent=pr.place;
   if(!profileFormDirty){$('edShopName').value=pr.name;$('edBio').value=pr.bio;$('edHours').value=pr.hours;$('edPlace').value=pr.place;}
 }
 var profileFormDirty=false;
@@ -2201,6 +2210,26 @@ function applyNavSep(style){
   b.onclick=function(){applyNavSep(b.dataset.sep);};
 });
 try{var __lsep=localStorage.getItem('piggypie_nav_sep');if(__lsep)applyNavSep(__lsep);}catch(e){}
+
+/* ===== ชื่อบนแท็บเบราว์เซอร์ (แยกจากชื่อร้าน) ===== */
+var BASE_TAB_TITLE=document.title;
+function applyTabTitle(t){
+  var v=String(t==null?'':t).trim();
+  document.title=v||BASE_TAB_TITLE;
+  var inp=$('edTabTitle');if(inp&&document.activeElement!==inp)inp.value=v;
+}
+(function(){
+  var b=$('saveTabTitleBtn');
+  if(b)b.onclick=async function(){
+    var v=($('edTabTitle').value||'').trim();
+    applyTabTitle(v);
+    try{localStorage.setItem('piggypie_tab_title',v);}catch(e){}
+    if(!store)return toast('บันทึกชื่อบนแท็บในเครื่องแล้วค่ะ (ยังไม่เชื่อมฐานข้อมูล)');
+    try{await store.doc('site/tabTitle').set({key:'tabTitle',title:v});toast('บันทึกชื่อบนแท็บแล้วค่ะ');}
+    catch(e){toast('บันทึกชื่อบนแท็บไม่สำเร็จ');}
+  };
+  try{var lt=localStorage.getItem('piggypie_tab_title');if(lt)applyTabTitle(lt);}catch(e){}
+})();
 
 /* ===== ชื่อแท็บเมนู (แก้ไขได้จากหลังบ้าน) ===== */
 var navLabels={};
@@ -2466,6 +2495,7 @@ $('delBgBtn').onclick=async function(){
 
 function applySite(){
   siteLoaded=true;renderShopInfo();
+  if(site.tabTitle){applyTabTitle(site.tabTitle.title);try{localStorage.setItem('piggypie_tab_title',site.tabTitle.title||'')}catch(e){}}
   if(site.navLabels&&site.navLabels.map){applyNavLabels(site.navLabels.map);try{localStorage.setItem('piggypie_nav_labels',JSON.stringify(site.navLabels.map))}catch(e){}}
   if(site.rules){
     rulesState={title:normTitle(site.rules.title),text:site.rules.text||'',buttons:Array.isArray(site.rules.buttons)?site.rules.buttons:[],images:Array.isArray(site.rules.images)?site.rules.images:[]};
