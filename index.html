@@ -2,8 +2,19 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<title>Sakura Sea Café · รีวิวร้าน</title>
+<title>s𑄝ྀིru݁mie݂ᦒ</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="𝘼 𝙡𝙞𝙩𝙩𝙡𝙚 𝙬𝙤𝙧𝙡𝙙 𝙢𝙖𝙙𝙚 𝙛𝙤𝙧 𝙚𝙫𝙚𝙧𝙮 𝙘𝙪𝙩𝙞𝙚. ♡">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#fbfafa">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="th_TH">
+<meta property="og:site_name" content="s𑄝ྀིru݁mie݂ᦒ">
+<meta property="og:title" content="s𑄝ྀིru݁mie݂ᦒ">
+<meta property="og:description" content="𝘼 𝙡𝙞𝙩𝙩𝙡𝙚 𝙬𝙤𝙧𝙡𝙙 𝙢𝙖𝙙𝙚 𝙛𝙤𝙧 𝙚𝙫𝙚𝙧𝙮 𝙘𝙪𝙩𝙞𝙚. ♡">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="s𑄝ྀིru݁mie݂ᦒ">
+<meta name="twitter:description" content="𝘼 𝙡𝙞𝙩𝙩𝙡𝙚 𝙬𝙤𝙧𝙡𝙙 𝙢𝙖𝙙𝙚 𝙛𝙤𝙧 𝙚𝙫𝙚𝙧𝙮 𝙘𝙪𝙩𝙞𝙚. ♡">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600&family=Athiti:wght@300;400;500;600&family=Bai+Jamjuree:wght@300;400;500;600&family=Chakra+Petch:wght@300;400;500;600&family=Charm:wght@400;700&family=Chonburi&family=Fahkwang:wght@300;400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Itim&family=Kanit:wght@300;400;500;600&family=Kodchasan:wght@300;400;500;600&family=Krub:wght@300;400;500;600&family=Mali:wght@300;400;500;600&family=Mitr:wght@300;400;500;600&family=Niramit:wght@300;400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600&family=Noto+Serif+Thai:wght@300;400;500;600&family=Pridi:wght@300;400;500;600&family=Prompt:wght@300;400;500;600&family=Sarabun:wght@300;400;500;600&family=Sriracha&family=Taviraj:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style id="customFontStyle">.save-qr-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px!important;min-height:32px;font-size:12px!important;line-height:1.2}.save-qr-btn .save-qr-icon{display:block;width:15px;height:15px;flex:0 0 15px}
 </style>
@@ -579,6 +590,7 @@ body.shop-mode .sp-fab{display:grid}
 .sp-imgwrap{background:color-mix(in srgb,var(--pink) 26%,color-mix(in srgb,var(--sea) 20%,var(--bg)))}
 .sp-hang{color:var(--sp-hanger,var(--acc))}
 .sp-shade-bar{display:flex;align-items:center;gap:8px;margin:6px 0 2px;padding:6px 10px;border-radius:16px!important;border:1px solid var(--line);background:var(--card);font-size:11.5px;color:var(--sub)}
+body:not(.admin-mode) #spShadeBar{display:none!important}
 .sp-shade-bar span{white-space:nowrap}
 .sp-shade-bar input[type=range]{flex:1;margin:0;height:5px}
 .sp-shade-bar b{min-width:38px;text-align:right;color:var(--ink)}
@@ -707,22 +719,22 @@ body.status-mode #s-status{display:block}
       <button class="ar" id="arR" type="button" aria-label="เลื่อนขวา"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
     <nav id="nav">
-      <button data-to="s-rules"><i data-ic="doc"></i><span id="navRulesLabel">Intro</span></button>
+      <button data-to="s-rules"><i data-ic="doc"></i><span id="navRulesLabel">Home</span></button>
       <span class="nav-sep" aria-hidden="true"><svg viewBox="0 0 2 20"><line x1="1" y1="0" x2="1" y2="20" stroke="var(--acc)" stroke-width="1.2" stroke-linecap="round"/></svg></span>
-      <button data-to="s-list"><i data-ic="chat"></i>รีวิว</button>
+      <button data-to="s-list"><i data-ic="chat"></i><span data-navlbl="s-list">รีวิว</span></button>
       <span class="nav-sep" aria-hidden="true"><svg viewBox="0 0 2 20"><line x1="1" y1="0" x2="1" y2="20" stroke="var(--acc)" stroke-width="1.2" stroke-linecap="round"/></svg></span>
-      <button data-to="s-gal"><i data-ic="image"></i>อัลบั้ม</button>
+      <button data-to="s-gal"><i data-ic="image"></i><span data-navlbl="s-gal">อัลบั้ม</span></button>
       <span class="nav-sep" aria-hidden="true"><svg viewBox="0 0 2 20"><line x1="1" y1="0" x2="1" y2="20" stroke="var(--acc)" stroke-width="1.2" stroke-linecap="round"/></svg></span>
-      <button data-to="s-pay"><i data-ic="bank"></i>โอนเงิน</button>
+      <button data-to="s-pay"><i data-ic="bank"></i><span data-navlbl="s-pay">โอนเงิน</span></button>
       <span class="nav-sep" aria-hidden="true"><svg viewBox="0 0 2 20"><line x1="1" y1="0" x2="1" y2="20" stroke="var(--acc)" stroke-width="1.2" stroke-linecap="round"/></svg></span>
-      <button data-to="s-ct"><i data-ic="mail"></i>ติดต่อ</button>
+      <button data-to="s-ct"><i data-ic="mail"></i><span data-navlbl="s-ct">ติดต่อ</span></button>
       <span class="nav-sep" id="admSep" hidden aria-hidden="true"><svg viewBox="0 0 2 20"><line x1="1" y1="0" x2="1" y2="20" stroke="var(--acc)" stroke-width="1.2" stroke-linecap="round"/></svg></span>
-      <button data-to="s-admin" id="admBtn" hidden><i data-ic="pen"></i>หลังบ้าน</button>
+      <button data-to="s-admin" id="admBtn" hidden><i data-ic="pen"></i><span data-navlbl="s-admin">หลังบ้าน</span></button>
     </nav>
   </div>
 
   <section class="glass" id="s-rules">
-    <h2><i data-ic="doc"></i><span id="rulesHeading">Intro</span></h2>
+    <h2><i data-ic="doc"></i><span id="rulesHeading">Home</span></h2>
     <div class="rules-box" id="rulesText"></div>
     <div class="nav-duo" id="navDuo">
     <div class="rules-pills" id="shopPillWrap">
@@ -805,13 +817,13 @@ body.status-mode #s-status{display:block}
       <button class="btn sm" id="clearCacheAdminBtn" type="button">ลบ Cache</button>
     </div>
 
-    <h3>ส่วนแรกสุด (Intro / Welcome / กติกา) และปุ่มบาร์ลิงก์</h3>
+    <h3>ส่วนแรกสุด (Home / Welcome / กติกา) และปุ่มบาร์ลิงก์</h3>
     <div class="font-box">
-      <small>ชื่อหัวข้อ / แท็บเมนู (เช่น Intro, Welcome, กติกาเงื่อนไข)</small>
-      <input id="edRulesTitle" maxlength="40" placeholder="เช่น Intro หรือ Welcome">
+      <small>ชื่อหัวข้อ / แท็บเมนู (เช่น Home, Welcome, กติกาเงื่อนไข)</small>
+      <input id="edRulesTitle" maxlength="40" placeholder="เช่น Home หรือ Welcome">
       <small>ข้อความแจ้งรายละเอียด</small>
       <textarea id="edRulesText" maxlength="1200" placeholder="พิมพ์ข้อความต้อนรับ รายละเอียด หรือกติกาของร้าน…" style="min-height:110px"></textarea>
-      <small style="margin-top:10px">รูปภาพประกอบ Intro (แสดงต่อจากข้อความ เลื่อนซ้าย–ขวาได้)</small>
+      <small style="margin-top:10px">รูปภาพประกอบ Home (แสดงต่อจากข้อความ เลื่อนซ้าย–ขวาได้)</small>
       <label class="btn sm"><i data-ic="image"></i>เพิ่มรูปภาพหลายรูป<input type="file" id="edIntroImages" accept="image/*" multiple hidden></label>
       <div id="edIntroImageList" class="intro-image-admin-list"></div>
       <small style="margin-top:6px">ปุ่มบาร์ขนาดเท่ากันทุกกล่อง (ใส่ไอคอน ชื่อปุ่ม และลิงก์ภายนอก ใส่หรือไม่ใส่ก็ได้)</small>
@@ -887,7 +899,7 @@ body.status-mode #s-status{display:block}
     </div>
 
     <div class="font-box">
-      <small>2) ฟอนต์หัวข้อส่วนต่างๆ (Intro / รีวิว / อัลบั้ม / โอนเงิน / ติดต่อ)</small>
+      <small>2) ฟอนต์หัวข้อส่วนต่างๆ (Home / รีวิว / อัลบั้ม / โอนเงิน / ติดต่อ)</small>
       <select id="headingFontSel"></select>
       <div class="cp" style="align-items:center;margin:4px 0 10px"><small style="white-space:nowrap">สีหัวข้อ</small><input type="color" id="headingTextColor" value="#3f4a52" aria-label="สีหัวข้อ"></div>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
@@ -921,13 +933,33 @@ body.status-mode #s-status{display:block}
       <button class="btn sm" id="resetFontsBtn" type="button">รีเซ็ตฟอนต์กลับมาค่าเดิม</button>
     </div>
 
+    <h3>แก้ไขชื่อแท็บเมนู</h3>
+    <div class="font-box">
+      <small>พิมพ์ชื่อใหม่ของแต่ละแท็บ (เว้นว่าง = ใช้ชื่อเดิม)</small>
+      <small style="margin-top:6px">Home</small>
+      <input id="edNavHome" maxlength="20" placeholder="Home">
+      <small style="margin-top:6px">รีวิว</small>
+      <input id="edNav_s-list" class="ed-nav-lbl" data-id="s-list" data-def="รีวิว" maxlength="20" placeholder="รีวิว">
+      <small style="margin-top:6px">อัลบั้ม</small>
+      <input id="edNav_s-gal" class="ed-nav-lbl" data-id="s-gal" data-def="อัลบั้ม" maxlength="20" placeholder="อัลบั้ม">
+      <small style="margin-top:6px">โอนเงิน</small>
+      <input id="edNav_s-pay" class="ed-nav-lbl" data-id="s-pay" data-def="โอนเงิน" maxlength="20" placeholder="โอนเงิน">
+      <small style="margin-top:6px">ติดต่อ</small>
+      <input id="edNav_s-ct" class="ed-nav-lbl" data-id="s-ct" data-def="ติดต่อ" maxlength="20" placeholder="ติดต่อ">
+      <small style="margin-top:6px">หลังบ้าน</small>
+      <input id="edNav_s-admin" class="ed-nav-lbl" data-id="s-admin" data-def="หลังบ้าน" maxlength="20" placeholder="หลังบ้าน">
+      <div class="cp" style="margin-top:8px">
+        <button class="btn sm" id="saveNavLabelsBtn" type="button">บันทึกชื่อแท็บเมนู</button>
+      </div>
+    </div>
+
     <h3>แสดง / ซ่อนส่วนแถบเมนู</h3>
     <div class="sec-grid" id="secToggles">
-      <label class="sec-chk"><input type="checkbox" data-sec="s-rules" checked> <span id="chkRulesLabel">Intro</span></label>
-      <label class="sec-chk"><input type="checkbox" data-sec="s-list" checked> รีวิว</label>
-      <label class="sec-chk"><input type="checkbox" data-sec="s-gal" checked> อัลบั้ม</label>
-      <label class="sec-chk"><input type="checkbox" data-sec="s-pay" checked> โอนเงิน</label>
-      <label class="sec-chk"><input type="checkbox" data-sec="s-ct" checked> ติดต่อ</label>
+      <label class="sec-chk"><input type="checkbox" data-sec="s-rules" checked> <span id="chkRulesLabel">Home</span></label>
+      <label class="sec-chk"><input type="checkbox" data-sec="s-list" checked> <span data-navlbl="s-list">รีวิว</span></label>
+      <label class="sec-chk"><input type="checkbox" data-sec="s-gal" checked> <span data-navlbl="s-gal">อัลบั้ม</span></label>
+      <label class="sec-chk"><input type="checkbox" data-sec="s-pay" checked> <span data-navlbl="s-pay">โอนเงิน</span></label>
+      <label class="sec-chk"><input type="checkbox" data-sec="s-ct" checked> <span data-navlbl="s-ct">ติดต่อ</span></label>
     </div>
     <div class="font-box" style="margin-top:10px;margin-bottom:8px">
       <small>รูปแบบเส้นคั่นระหว่างแท็บเมนู</small>
@@ -968,7 +1000,7 @@ body.status-mode #s-status{display:block}
       <div class="cp" style="margin-bottom:8px">
         <select id="decoCardSel" style="flex:1;min-width:140px;margin:0;padding:6px 10px;font-size:12px">
           <option value="s-top">การ์ดโปรไฟล์ (บนสุด)</option>
-          <option value="s-rules">การ์ด Intro / กติกา</option>
+          <option value="s-rules">การ์ด Home / กติกา</option>
           <option value="s-list">การ์ดรีวิว / คะแนน</option>
           <option value="s-gal">การ์ดอัลบั้ม</option>
           <option value="s-pay">การ์ดโอนเงิน</option>
@@ -1423,7 +1455,7 @@ var SHOP={
   hours:'เปิด 09:00 – 18:00 น.',place:'กรุงเทพฯ',
   musicUrl:'https://www.image2url.com/r2/default/audio/1797231911617-98efce8a-fe3f-4b0f-bfe1-e8e2094cbdf7.mp3',
   rules:{
-    title:'Intro',
+    title:'Home',
     text:'ยินดีต้อนรับค่ะ สามารถอ่านรายละเอียด ตรวจกติกา หรือกดปุ่มลิงก์ด้านล่างเพื่อไปหน้าอื่นต่อได้เลย',
     buttons:[
       {label:'อ่านกติกาเพิ่มเติม',url:'',icon:'',ic:'doc'}
@@ -1473,14 +1505,16 @@ function isValidUrl(u){return typeof u==='string'&&(/^(https?:\/\/|data:image\/)
 var rulesState=JSON.parse(JSON.stringify(SHOP.rules));
 var rulesDirty=false;
 if(!Array.isArray(rulesState.images))rulesState.images=[];
-function drawIntroImageAdmin(){var host=$('edIntroImageList');if(!host)return;host.textContent='';(rulesState.images||[]).forEach(function(src,i){var w=document.createElement('div');w.className='intro-image-admin';var im=document.createElement('img');im.src=src;im.alt='Intro image '+(i+1);var b=document.createElement('button');b.type='button';b.textContent='×';b.title='ลบรูปนี้';b.onclick=function(){rulesState.images.splice(i,1);rulesDirty=true;drawIntroImageAdmin();renderRules();};w.append(im,b);host.appendChild(w);});}
+function drawIntroImageAdmin(){var host=$('edIntroImageList');if(!host)return;host.textContent='';(rulesState.images||[]).forEach(function(src,i){var w=document.createElement('div');w.className='intro-image-admin';var im=document.createElement('img');im.src=src;im.alt='Home image '+(i+1);var b=document.createElement('button');b.type='button';b.textContent='×';b.title='ลบรูปนี้';b.onclick=function(){rulesState.images.splice(i,1);rulesDirty=true;drawIntroImageAdmin();renderRules();};w.append(im,b);host.appendChild(w);});}
 function openIntroLightbox(src){$('introLightboxImg').src=src;$('introLightbox').hidden=false;}
 
+function normTitle(t){t=String(t==null?'':t).trim();return (!t||t.toLowerCase()==='intro')?'Home':t;}
 function renderRules(){
-  var title=(rulesState.title!=null&&String(rulesState.title).trim()!=='')?String(rulesState.title).trim():'Intro';
+  var title=normTitle(rulesState.title);
   $('rulesHeading').textContent=title;
   $('navRulesLabel').textContent=title;
   $('chkRulesLabel').textContent=title;
+  var __nh=$('edNavHome');if(__nh&&document.activeElement!==__nh)__nh.value=title;
 
   var txt=(rulesState.text!=null?String(rulesState.text):'').trim();
   var box=$('rulesText');
@@ -1490,7 +1524,7 @@ function renderRules(){
   if(imgs.length){var gallery=document.createElement('div');gallery.className='intro-gallery';gallery.id='introGallery';
     var left=document.createElement('button');left.type='button';left.className='intro-gallery-arrow';left.textContent='‹';left.setAttribute('aria-label','ภาพก่อนหน้า');
     var track=document.createElement('div');track.className='intro-gallery-track';track.id='introGalleryTrack';
-    imgs.forEach(function(src,i){if(!isValidUrl(src))return;var b=document.createElement('button');b.type='button';b.className='intro-gallery-item';var im=document.createElement('img');im.src=src;im.alt='ภาพประกอบ Intro '+(i+1);im.loading='lazy';b.appendChild(im);b.onclick=function(){openIntroLightbox(src);};track.appendChild(b);});
+    imgs.forEach(function(src,i){if(!isValidUrl(src))return;var b=document.createElement('button');b.type='button';b.className='intro-gallery-item';var im=document.createElement('img');im.src=src;im.alt='ภาพประกอบ Home '+(i+1);im.loading='lazy';b.appendChild(im);b.onclick=function(){openIntroLightbox(src);};track.appendChild(b);});
     var right=document.createElement('button');right.type='button';right.className='intro-gallery-arrow';right.textContent='›';right.setAttribute('aria-label','ภาพถัดไป');
     left.onclick=function(){track.scrollBy({left:-track.clientWidth*.8,behavior:'smooth'});};right.onclick=function(){track.scrollBy({left:track.clientWidth*.8,behavior:'smooth'});};gallery.append(left,track,right);box.parentNode.insertBefore(gallery,$('rulesPills'));
   }
@@ -1559,7 +1593,7 @@ function drawEdRuleBtns(){
 }
 
 drawIntroImageAdmin();
-$('edIntroImages').addEventListener('change',async function(){var files=Array.from(this.files||[]);this.value='';if(!files.length)return;try{for(var f of files){if(!f.type.startsWith('image/'))continue;var up=await smartUpload(f);var url=up.url||up.id;if(url)rulesState.images.push(url);}rulesDirty=true;drawIntroImageAdmin();renderRules();toast('เพิ่มรูปภาพใน Intro แล้ว อย่าลืมกดบันทึกค่ะ');}catch(e){toast('อัปโหลดรูปภาพไม่สำเร็จ');}});
+$('edIntroImages').addEventListener('change',async function(){var files=Array.from(this.files||[]);this.value='';if(!files.length)return;try{for(var f of files){if(!f.type.startsWith('image/'))continue;var up=await smartUpload(f);var url=up.url||up.id;if(url)rulesState.images.push(url);}rulesDirty=true;drawIntroImageAdmin();renderRules();toast('เพิ่มรูปภาพใน Home แล้ว อย่าลืมกดบันทึกค่ะ');}catch(e){toast('อัปโหลดรูปภาพไม่สำเร็จ');}});
 $('closeIntroLightbox').onclick=function(){$('introLightbox').hidden=true;$('introLightboxImg').removeAttribute('src');};
 $('introLightbox').onclick=function(e){if(e.target===this)$('closeIntroLightbox').click();};
 
@@ -1567,7 +1601,7 @@ $('edRulesTitle').addEventListener('input',function(){rulesState.title=this.valu
 $('edRulesText').addEventListener('input',function(){rulesState.text=this.value;rulesDirty=true;renderRules();});
 $('saveRulesBtn').onclick=async function(){
   var cleaned=(rulesState.buttons||[]).filter(function(b){return (b.label&&b.label.trim())||(b.url&&b.url.trim())||b.icon});
-  var titleVal=($('edRulesTitle').value||'').trim()||'Intro';
+  var titleVal=normTitle($('edRulesTitle').value);
   var payload={key:'rules',title:titleVal,text:($('edRulesText').value||'').trim(),buttons:cleaned,images:Array.isArray(rulesState.images)?rulesState.images:[]};
   rulesState={title:payload.title,text:payload.text,buttons:payload.buttons,images:payload.images};
   rulesDirty=false;
@@ -1581,7 +1615,7 @@ $('saveRulesBtn').onclick=async function(){
 try{
   var __lrul=JSON.parse(localStorage.getItem('piggypie_rules')||'null');
   if(__lrul&&(__lrul.title!=null||__lrul.text!=null||Array.isArray(__lrul.buttons))){
-    rulesState={title:__lrul.title||'Intro',text:__lrul.text||'',buttons:Array.isArray(__lrul.buttons)?__lrul.buttons:[],images:Array.isArray(__lrul.images)?__lrul.images:[]};
+    rulesState={title:normTitle(__lrul.title),text:__lrul.text||'',buttons:Array.isArray(__lrul.buttons)?__lrul.buttons:[],images:Array.isArray(__lrul.images)?__lrul.images:[]};
   }
 }catch(e){}
 
@@ -2167,6 +2201,46 @@ function applyNavSep(style){
   b.onclick=function(){applyNavSep(b.dataset.sep);};
 });
 try{var __lsep=localStorage.getItem('piggypie_nav_sep');if(__lsep)applyNavSep(__lsep);}catch(e){}
+
+/* ===== ชื่อแท็บเมนู (แก้ไขได้จากหลังบ้าน) ===== */
+var navLabels={};
+function applyNavLabels(map){
+  navLabels=(map&&typeof map==='object')?map:{};
+  [].forEach.call(document.querySelectorAll('[data-navlbl]'),function(el){
+    var id=el.getAttribute('data-navlbl');
+    var v=String(navLabels[id]==null?'':navLabels[id]).trim();
+    if(!el.dataset.def)el.dataset.def=el.textContent;
+    el.textContent=v||el.dataset.def;
+  });
+  [].forEach.call(document.querySelectorAll('.ed-nav-lbl'),function(inp){
+    if(document.activeElement!==inp)inp.value=String(navLabels[inp.dataset.id]||'');
+  });
+  if(typeof arr==='function')try{arr();}catch(e){}
+}
+(function(){
+  var h=$('edNavHome');
+  if(h){
+    h.addEventListener('input',function(){var t=$('edRulesTitle');if(t){t.value=this.value;t.dispatchEvent(new Event('input'));}});
+    var t0=$('edRulesTitle');
+    if(t0)t0.addEventListener('input',function(){if(document.activeElement!==h)h.value=this.value;});
+  }
+  var sb=$('saveNavLabelsBtn');
+  if(sb)sb.onclick=async function(){
+    var map={};
+    [].forEach.call(document.querySelectorAll('.ed-nav-lbl'),function(inp){var v=(inp.value||'').trim();if(v)map[inp.dataset.id]=v;});
+    applyNavLabels(map);
+    try{localStorage.setItem('piggypie_nav_labels',JSON.stringify(map));}catch(e){}
+    var hv=(h&&h.value||'').trim();
+    if(h&&$('saveRulesBtn')&&rulesState&&normTitle(hv)!==normTitle(rulesState.title)){rulesState.title=hv;}
+    if(!store)return toast('บันทึกชื่อแท็บเมนูในเครื่องแล้วค่ะ (ยังไม่เชื่อมฐานข้อมูล)');
+    try{
+      await store.doc('site/navLabels').set({key:'navLabels',map:map});
+      if(h&&$('saveRulesBtn')&&$('saveRulesBtn').onclick)await $('saveRulesBtn').onclick();
+      toast('บันทึกชื่อแท็บเมนูแล้วค่ะ');
+    }catch(e){toast('บันทึกชื่อแท็บเมนูไม่สำเร็จ');}
+  };
+  try{var __lnl=JSON.parse(localStorage.getItem('piggypie_nav_labels')||'null');if(__lnl)applyNavLabels(__lnl);}catch(e){}
+})();
 function applySections(secMap){
   secMap=secMap||{};
   SEC_IDS.forEach(function(id){
@@ -2392,8 +2466,9 @@ $('delBgBtn').onclick=async function(){
 
 function applySite(){
   siteLoaded=true;renderShopInfo();
+  if(site.navLabels&&site.navLabels.map){applyNavLabels(site.navLabels.map);try{localStorage.setItem('piggypie_nav_labels',JSON.stringify(site.navLabels.map))}catch(e){}}
   if(site.rules){
-    rulesState={title:site.rules.title||'Intro',text:site.rules.text||'',buttons:Array.isArray(site.rules.buttons)?site.rules.buttons:[],images:Array.isArray(site.rules.images)?site.rules.images:[]};
+    rulesState={title:normTitle(site.rules.title),text:site.rules.text||'',buttons:Array.isArray(site.rules.buttons)?site.rules.buttons:[],images:Array.isArray(site.rules.images)?site.rules.images:[]};
     try{localStorage.setItem('piggypie_rules',JSON.stringify(site.rules))}catch(e){}
     renderRules();drawEdRuleBtns();drawIntroImageAdmin();
   }
@@ -2715,7 +2790,7 @@ document.addEventListener('pointerdown',onFirstScreenTouch,true);document.addEve
 $('flip').onclick=function(e){e.stopPropagation();if($('flip').classList.contains('back')&&e.target.closest&&e.target.closest('.platter')){if(!aud){toast('ยังไม่มีเพลงค่ะ');return}if(aud.paused){userPaused=false;startAudio(false);}else{userPaused=true;aud.pause();playOn(false);}return;}userFlipped=true;$('flip').classList.toggle('back');};
 
 var canAdmin=false;
-function setAdmin(on){isAdmin=on;$('admBtn').hidden=!on;if($('admSep'))$('admSep').hidden=!on;$('s-admin').hidden=!on;renderGal();render();maybeEd();arr();}
+function setAdmin(on){isAdmin=on;document.body.classList.toggle('admin-mode',!!on);$('admBtn').hidden=!on;if($('admSep'))$('admSep').hidden=!on;$('s-admin').hidden=!on;renderGal();render();maybeEd();arr();}
 setMusic(SHOP.musicUrl||null);renderGal();
 
 var pv=0;
