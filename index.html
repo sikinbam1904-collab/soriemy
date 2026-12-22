@@ -2395,9 +2395,10 @@ function render(){
     var d=document.createElement('div');d.className='rv';
     var h=document.createElement('div');h.className='h';
     var nm=document.createElement('span');nm.textContent=r.name;if(r.vote){var vc=document.createElement('small');vc.textContent=r.vote>0?'+1':'-1';vc.style.cssText='margin-left:8px;padding:1px 9px;border-radius:99px;background:color-mix(in srgb,var('+(r.vote>0?'--pink':'--sea')+') 75%,transparent)';nm.appendChild(vc)}
-    var st=document.createElement('span');st.className='stars';st.innerHTML=stars(r.rate);var side=document.createElement('span');side.className='rv-side';if(r.channel){var ch=document.createElement('span');ch.className='rv-ch';ch.textContent=r.channel;side.appendChild(ch)}side.appendChild(st);h.append(nm,side);
+    var st=document.createElement('span');st.className='stars';st.innerHTML=stars(r.rate);var side=document.createElement('span');side.className='rv-side';side.appendChild(st);h.append(nm,side);
     var dt=document.createElement('div');dt.className='d';dt.textContent=new Date(r.ts).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
     var p=document.createElement('p');p.textContent=r.text||'';p.hidden=!r.text;d.append(h,dt,p);
+    if(r.channel){var ch=document.createElement('div');ch.className='rv-ch';ch.textContent=r.channel;ch.style.cssText='width:fit-content;margin-bottom:4px';d.prepend(ch)}
     if(Array.isArray(r.images)&&r.images.length){
       var box=document.createElement('div');box.className='rv-imgs';
       r.images.forEach(function(url,idx){
