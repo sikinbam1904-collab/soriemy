@@ -656,6 +656,7 @@ body.admin-mode #redoBtn{display:block}
 </style>
 <style>
 #s-list .sec-head{flex-wrap:wrap}
+.rv-date{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}.rv-date input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--acc);border-radius:99px;padding:6px 14px;margin:0;width:auto;min-width:160px}
 #hlGroup{display:flex;align-items:center;gap:8px;margin-left:auto}
 #hlGroup>button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:124px!important;height:40px!important;min-height:0!important;margin:0!important;padding:0!important;font-size:14px!important;line-height:1!important;white-space:nowrap}
 #hlWrap{overflow:hidden}
@@ -3168,12 +3169,23 @@ function vRender(){$('vUp').textContent='+1 · '+vUp;$('vDn').textContent='-1 ·
 function gate(){var ok=!!$('nm').value.trim()&&rate>0;$('vUp').disabled=$('vDn').disabled=!ok;if(!ok)pv=0;else if(!pv)pv=1;$('vUp').classList.toggle('sel',pv>0);$('vDn').classList.toggle('sel',pv<0);$('send').disabled=sendingReview||!ok;$('vHint').textContent=ok?'พร้อมส่งแล้วค่ะ (โหวต '+(pv<0?'-1':'+1')+')':'ใส่ชื่อและให้ดาวก่อนนะคะ';}
 $('vUp').onclick=function(){pv=1;gate()};$('vDn').onclick=function(){pv=-1;gate()};$('nm').addEventListener('input',gate);vRender();gate();
 
+function rvDay(ts){var t=new Date(ts),z=function(n){return String(n).padStart(2,'0')};return t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate())}
 function adminBtns(r,p,cardEl){
   var w=document.createElement('div');w.className='rvbtns';var e=document.createElement('button'),d=document.createElement('button');e.type=d.type='button';e.className=d.className='btn sm';e.textContent='แก้ไข';d.textContent='ลบ';
   e.onclick=function(){
     var ta=document.createElement('textarea');ta.value=r.text||'';ta.maxLength=400;var saveB=document.createElement('button');saveB.type='button';saveB.className='btn sm';saveB.textContent='บันทึก';var cancelB=document.createElement('button');cancelB.type='button';cancelB.className='btn sm';cancelB.textContent='ยกเลิก';
     if(p.hidden){p.hidden=false;cardEl.insertBefore(ta,w)}else{p.replaceWith(ta)}w.replaceChildren(saveB,cancelB);
-    saveB.onclick=async function(){if(!store)return toast('ยังไม่ได้เชื่อมต่อฐานข้อมูลค่ะ');try{await store.doc('reviews/'+r._id).update({text:ta.value.trim()});toast('แก้ไขรีวิวแล้ว')}catch(err){toast('แก้ไขไม่สำเร็จ')}};cancelB.onclick=function(){render()};
+    var oldDay=rvDay(r.ts),dl=document.createElement('label'),di=document.createElement('input');
+    dl.className='rv-date';dl.textContent='วันที่รีวิว';di.type='date';di.value=oldDay;di.max=rvDay(Date.now());dl.appendChild(di);cardEl.insertBefore(dl,ta);
+    saveB.onclick=async function(){
+      if(!store)return toast('ยังไม่ได้เชื่อมต่อฐานข้อมูลค่ะ');
+      var day=di.value,up={text:ta.value.trim()};
+      if(!day||day>di.max)return toast('กรุณาเลือกวันที่ให้ถูกต้องค่ะ (ไม่เกินวันนี้)');
+      if(day!==oldDay){var q=day.split('-'),t=new Date(r.ts);t.setFullYear(+q[0],q[1]-1,+q[2]);up.ts=t.getTime()}
+      if(up.ts===undefined&&up.text===(r.text||''))return render();
+      saveB.disabled=true;
+      try{await store.doc('reviews/'+r._id).update(up);toast('แก้ไขรีวิวแล้ว')}catch(err){console.error(err);saveB.disabled=false;toast('แก้ไขไม่สำเร็จ')}
+    };cancelB.onclick=function(){render()};
   };
   d.onclick=async function(){if(d.dataset.s!=='1'){d.dataset.s='1';d.textContent='ยืนยันลบ?';return}if(!store)return toast('ยังไม่ได้เชื่อมต่อฐานข้อมูลค่ะ');try{await store.doc('reviews/'+r._id).delete();toast('ลบรีวิวแล้ว')}catch(err){toast('ลบไม่สำเร็จ')}};
   w.append(e,d);return w;
