@@ -676,11 +676,14 @@ body.admin-mode #redoBtn{display:block}
 .hl-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none}
 .hl-stage{flex:1;min-height:0;position:relative;touch-action:pan-y pinch-zoom;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .hl-stage>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:14px}
-.hl-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;flex:none}
-.hl-nav>span{min-width:62px;text-align:center}
 .hl-key{font:inherit;min-height:54px;border-radius:99px;border:1.5px solid var(--acc);background:var(--card);color:var(--ink);font-size:30px;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .hl-key:active{background:var(--acc);color:var(--bg)}.hl-key:disabled{opacity:.35}
 .hl-x{font-size:20px;min-width:44px;min-height:44px}
+.hl-side{position:fixed;top:50%;transform:translateY(-50%);width:48px;height:48px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--bg);color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.18);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hl-side.l{left:max(8px,calc(50% - 332px))}.hl-side.r{right:max(8px,calc(50% - 332px))}
+.hl-side svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hl-side:active{background:var(--acc);color:var(--bg)}.hl-side[hidden]{display:none}
+.hl-count{flex:none;text-align:center;font-size:13px;opacity:.7}
 .hl-sec{border:1px dashed var(--acc);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
 .hl-sec input[type=file]{max-width:100%}
 body.admin-mode .hl-it.hl-adm{display:flex!important}
@@ -2870,7 +2873,7 @@ function hlChange(fn){
 function hlPlay(h){
   var items=(h.items||[]).slice(),n=items.length,i=0,x0=null,y0=0,swiped=false;
   if(!n)return;
-  var v=hlOverlay(),bar=hlEl('div','hl-bar'),head=hlEl('div','hl-head'),stage=hlEl('div','hl-stage'),nav=hlEl('div','hl-nav'),num=hlEl('span'),old=document.body.style.overflow;
+  var v=hlOverlay(),bar=hlEl('div','hl-bar'),head=hlEl('div','hl-head'),stage=hlEl('div','hl-stage'),num=hlEl('div','hl-count'),old=document.body.style.overflow;
   v.b.classList.add('hl-view');document.body.style.overflow='hidden';
   items.forEach(function(){bar.appendChild(hlEl('i'))});
   function isVid(u){return u.indexOf('/video/upload/')>-1}
@@ -2885,9 +2888,11 @@ function hlPlay(h){
     [].forEach.call(bar.children,function(el,k){el.className=k<=i?'on':''});
     var next=items[(i+1)%n];if(!isVid(next))new Image().src=next;
   }
-  var prev=hlBtn('‹',function(){go(-1)},'hl-key'),nxt=hlBtn('›',function(){go(1)},'hl-key'),x=hlBtn('✕',close,'hl-key hl-x');
+  var prev=hlBtn('',function(){go(-1)},'hl-side l'),nxt=hlBtn('',function(){go(1)},'hl-side r'),x=hlBtn('✕',close,'hl-key hl-x');
   prev.setAttribute('aria-label','ก่อนหน้า');nxt.setAttribute('aria-label','ถัดไป');x.setAttribute('aria-label','ปิด');
-  prev.disabled=nxt.disabled=n<2;
+  prev.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  nxt.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  prev.hidden=nxt.hidden=n<2;
   stage.addEventListener('touchstart',function(e){swiped=false;x0=e.touches.length===1&&e.target.tagName!=='VIDEO'?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true});
   stage.addEventListener('touchend',function(e){
     if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
@@ -2900,8 +2905,8 @@ function hlPlay(h){
   };
   v.o.onclick=function(e){if(e.target===v.o)close()};
   document.addEventListener('keydown',key);
-  head.append(hlEl('b','',h.name),x);nav.append(prev,num,nxt);
-  v.b.append(bar,head,stage,nav);draw();
+  head.append(hlEl('b','',h.name),x);
+  v.b.append(bar,head,stage,num);v.o.append(prev,nxt);draw();
 }
 async function hlFile(f){
   if(f.type.indexOf('image/')===0&&f.size>10e6){
