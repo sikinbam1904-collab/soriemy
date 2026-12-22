@@ -2537,7 +2537,7 @@ function applySite(){
   }else if(cL||cF||cM){applyMediaTransforms();}
   if(chg('theme')){if(site.theme){try{localStorage.setItem('piggypie_quritax_5aa3f_theme',JSON.stringify(site.theme))}catch(e){}}applyTheme(site.theme);}markTheme();if(chg('savedThemes'))renderMyThemes();
   if(chg('highlights'))renderHl();
-  if(chg('starColor')&&store)showStar(site.starColor&&site.starColor.color);
+  if(chg('starColor')&&site.starColor){showStar(site.starColor.color);try{localStorage.setItem('piggypie_quritax_5aa3f_star',site.starColor.color)}catch(e){}}
   if(chg('fonts')&&site.fonts){try{localStorage.setItem('piggypie_quritax_5aa3f_fonts',JSON.stringify(site.fonts))}catch(e){}applyFonts(site.fonts)}
   if(chg('effect')&&site.effect&&site.effect.type)applyEffect(site.effect.type);
   if(chg('divider')&&site.divider){applyDivider(site.divider);try{localStorage.setItem('piggypie_quritax_5aa3f_divider',JSON.stringify(site.divider));}catch(e){}}
@@ -2786,6 +2786,7 @@ async function saveStar(c){
   try{
     if(store){await store.doc('site/starColor').set({key:'starColor',color:c});}
     else localStorage.setItem('piggypie_quritax_5aa3f_'+'star',c);
+    try{localStorage.setItem('piggypie_quritax_5aa3f_star',c)}catch(e){}
     toast('บันทึกสีดาวแล้วค่ะ');
   }catch(e){console.error(e);toast('บันทึกไม่สำเร็จ ลองใหม่อีกครั้งนะคะ')}
 }
