@@ -189,7 +189,6 @@ textarea{min-height:84px;resize:vertical}
 .rv-pitem img{width:100%;height:100%;object-fit:cover;display:block}
 .rv-pdel{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(20,25,30,.68);color:#fff;font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .rv-imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-#ch{display:block;width:100%;max-width:200px;padding:6px 12px;font-size:12px;border-radius:99px;margin-bottom:10px}
 .rv-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
 .rv-ch{font-size:11px;line-height:1.4;padding:1px 9px;border-radius:99px;border:1px solid var(--line);color:var(--sub);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rv-imgs img{width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:pointer;display:block;transition:transform .2s}
@@ -1243,12 +1242,12 @@ body.admin-mode .hl-it.hl-adm{display:flex!important}
       <button type="button" class="rv-close" id="closeWriteBtn" aria-label="ปิด">×</button>
     </div>
     <input id="nm" maxlength="30" placeholder="ชื่อ หรือชื่อเล่นของคุณ">
+    <input id="ch" maxlength="20" placeholder="ช่องทางการสั่งซื้อ">
     <div class="pick" id="pick" aria-label="ให้คะแนน"></div>
     <div class="lab" id="lab"></div>
     <div class="votes"><button class="btn up" id="vUp" type="button" disabled>+1</button><button class="btn dn" id="vDn" type="button" disabled>-1</button><small id="vHint"></small></div>
     <textarea id="tx" maxlength="400" placeholder="เล่าให้ฟังหน่อยว่าประทับใจอะไรบ้าง (ไม่บังคับ)"></textarea>
-    <input id="ch" maxlength="20" placeholder="ช่องทางการสั่งซื้อ">
-    <div class="rv-up">
+        <div class="rv-up">
       <label class="btn sm"><i data-ic="image"></i>แนบรูปภาพ<input type="file" id="rvFiles" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></label>
       <small id="rvFileHint">แนบได้สูงสุด 4 รูป</small>
     </div>
@@ -3189,21 +3188,57 @@ $('vUp').onclick=function(){pv=1;gate()};$('vDn').onclick=function(){pv=-1;gate(
 
 function rvDay(ts){var t=new Date(ts),z=function(n){return String(n).padStart(2,'0')};return t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate())}
 function adminBtns(r,p,cardEl){
-  var w=document.createElement('div');w.className='rvbtns';var e=document.createElement('button'),d=document.createElement('button');e.type=d.type='button';e.className=d.className='btn sm';e.textContent='แก้ไข';d.textContent='ลบ';
+  function mk(t,c,txt){var x=document.createElement(t);if(c)x.className=c;if(txt!=null)x.textContent=txt;if(t==='button')x.type='button';return x}
+  var w=mk('div','rvbtns'),e=mk('button','btn sm','แก้ไข'),d=mk('button','btn sm','ลบ');
   e.onclick=function(){
-    var ta=document.createElement('textarea');ta.value=r.text||'';ta.maxLength=400;var saveB=document.createElement('button');saveB.type='button';saveB.className='btn sm';saveB.textContent='บันทึก';var cancelB=document.createElement('button');cancelB.type='button';cancelB.className='btn sm';cancelB.textContent='ยกเลิก';
-    if(p.hidden){p.hidden=false;cardEl.insertBefore(ta,w)}else{p.replaceWith(ta)}w.replaceChildren(saveB,cancelB);
-    var oldDay=rvDay(r.ts),dl=document.createElement('label'),di=document.createElement('input');
-    dl.className='rv-date';dl.textContent='วันที่รีวิว';di.type='date';di.value=oldDay;di.max=rvDay(Date.now());dl.appendChild(di);cardEl.insertBefore(dl,ta);
+    function input(val,max,ph){var i=mk('input');i.value=val;i.maxLength=max;i.placeholder=ph;i.setAttribute('aria-label',ph);return i}
+    var nameI=input(r.name||'',30,'ชื่อลูกค้า'),chI=input(r.channel||'',20,'ช่องทางการสั่งซื้อ');
+    var rate=r.rate,vote=r.vote||0;
+    var pick=mk('div','pick'),sb=[];
+    [1,2,3,4,5].forEach(function(n){var s=mk('button');s.style.cssText='background:none;border:0;padding:0;cursor:pointer';s.innerHTML=starSvg(n<=rate);s.setAttribute('aria-label',n+' ดาว');s.onclick=function(){rate=n;sb.forEach(function(x,j){x.firstChild.classList.toggle('on',j<n)})};sb.push(s);pick.appendChild(s)});
+    var votes=mk('div','rvbtns'),vb=[];votes.style.margin='0 0 10px';
+    function paint(){vb.forEach(function(x){var on=x.v===vote;x.el.style.opacity=on?'1':'.45';x.el.style.outline=on?'2px solid var(--acc)':'none';x.el.setAttribute('aria-pressed',on)})}
+    [[1,'+1'],[-1,'-1'],[0,'ไม่แสดงโหวต']].forEach(function(o){var x=mk('button','btn sm',o[1]);x.onclick=function(){vote=o[0];paint()};vb.push({v:o[0],el:x});votes.appendChild(x)});paint();
+    var oldDay=rvDay(r.ts),dl=mk('label','rv-date','วันที่รีวิว'),di=mk('input');di.type='date';di.value=oldDay;di.max=rvDay(Date.now());dl.appendChild(di);
+    var ta=mk('textarea');ta.value=r.text||'';ta.maxLength=400;ta.placeholder='ข้อความรีวิว';
+    var imgs=(r.images||[]).slice(),busy=false,box=mk('div','rv-previews');box.style.margin='8px 0';
+    var up=mk('label','btn sm','เพิ่มรูป'),fi=mk('input');fi.type='file';fi.accept='image/png,image/jpeg,image/webp,image/gif';fi.multiple=true;fi.hidden=true;up.appendChild(fi);
+    var saveB=mk('button','btn sm','บันทึก'),cancelB=mk('button','btn sm','ยกเลิก');
+    function drawImgs(){
+      box.textContent='';box.hidden=!imgs.length;
+      imgs.forEach(function(url,idx){
+        if(!isValidUrl(url))return;
+        var it=mk('div','rv-pitem'),im=mk('img'),x=mk('button','rv-pdel','×');im.src=url;im.alt='';x.title='ลบรูปนี้';
+        x.onclick=function(){imgs.splice(idx,1);drawImgs()};it.append(im,x);box.appendChild(it);
+      });
+    }
+    fi.onchange=async function(){
+      var fs=[].slice.call(this.files);this.value='';if(!fs.length||busy)return;
+      var left=4-imgs.length;if(left<=0)return toast('แนบรูปได้สูงสุด 4 รูปค่ะ');
+      busy=true;saveB.disabled=true;toast('กำลังอัปโหลดรูป…');
+      try{
+        for(const file of fs.slice(0,left)){
+          if(!window.CLD)throw new Error('Cloudinary ยังไม่พร้อม');
+          var res=await window.CLD.upload(await normalizeImageForUpload(file,1600,0.88));
+          imgs.push(res.id);drawImgs();
+        }
+        toast('เพิ่มรูปแล้ว กดบันทึกเพื่อยืนยันค่ะ');
+      }catch(err){toast('อัปโหลดรูปไม่สำเร็จ: '+((err&&err.message)||''))}
+      busy=false;saveB.disabled=false;
+    };
     saveB.onclick=async function(){
       if(!store)return toast('ยังไม่ได้เชื่อมต่อฐานข้อมูลค่ะ');
-      var day=di.value,up={text:ta.value.trim()};
+      var name=nameI.value.trim(),day=di.value;
+      if(!name)return toast('กรุณาใส่ชื่อลูกค้าค่ะ');
       if(!day||day>di.max)return toast('กรุณาเลือกวันที่ให้ถูกต้องค่ะ (ไม่เกินวันนี้)');
-      if(day!==oldDay){var q=day.split('-'),t=new Date(r.ts);t.setFullYear(+q[0],q[1]-1,+q[2]);up.ts=t.getTime()}
-      if(up.ts===undefined&&up.text===(r.text||''))return render();
+      var data={name:name,channel:chI.value.trim(),rate:rate,vote:vote,text:ta.value.trim(),images:imgs};
+      if(day!==oldDay){var q=day.split('-'),t=new Date(r.ts);t.setFullYear(+q[0],q[1]-1,+q[2]);data.ts=t.getTime()}
       saveB.disabled=true;
-      try{await store.doc('reviews/'+r._id).update(up);toast('แก้ไขรีวิวแล้ว')}catch(err){console.error(err);saveB.disabled=false;toast('แก้ไขไม่สำเร็จ')}
-    };cancelB.onclick=function(){render()};
+      try{await store.doc('reviews/'+r._id).update(data);toast('แก้ไขรีวิวแล้ว')}catch(err){console.error(err);saveB.disabled=false;toast('แก้ไขไม่สำเร็จ')}
+    };
+    cancelB.onclick=function(){render()};
+    drawImgs();w.replaceChildren(saveB,cancelB);
+    cardEl.replaceChildren(nameI,chI,pick,votes,dl,ta,box,up,w);
   };
   d.onclick=async function(){if(d.dataset.s!=='1'){d.dataset.s='1';d.textContent='ยืนยันลบ?';return}if(!store)return toast('ยังไม่ได้เชื่อมต่อฐานข้อมูลค่ะ');try{await store.doc('reviews/'+r._id).delete();toast('ลบรีวิวแล้ว')}catch(err){toast('ลบไม่สำเร็จ')}};
   w.append(e,d);return w;
