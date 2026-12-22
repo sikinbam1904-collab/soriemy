@@ -189,6 +189,9 @@ textarea{min-height:84px;resize:vertical}
 .rv-pitem img{width:100%;height:100%;object-fit:cover;display:block}
 .rv-pdel{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(20,25,30,.68);color:#fff;font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .rv-imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#ch{display:block;width:100%;max-width:200px;padding:6px 12px;font-size:12px;border-radius:99px;margin-bottom:10px}
+.rv-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.rv-ch{font-size:11px;line-height:1.4;padding:1px 9px;border-radius:99px;border:1px solid var(--line);color:var(--sub);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rv-imgs img{width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:pointer;display:block;transition:transform .2s}
 .rv-imgs img:hover{transform:scale(1.03)}
 
@@ -1244,6 +1247,7 @@ body.admin-mode .hl-it.hl-adm{display:flex!important}
     <div class="lab" id="lab"></div>
     <div class="votes"><button class="btn up" id="vUp" type="button" disabled>+1</button><button class="btn dn" id="vDn" type="button" disabled>-1</button><small id="vHint"></small></div>
     <textarea id="tx" maxlength="400" placeholder="เล่าให้ฟังหน่อยว่าประทับใจอะไรบ้าง (ไม่บังคับ)"></textarea>
+    <input id="ch" maxlength="20" placeholder="ช่องทางการสั่งซื้อ">
     <div class="rv-up">
       <label class="btn sm"><i data-ic="image"></i>แนบรูปภาพ<input type="file" id="rvFiles" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></label>
       <small id="rvFileHint">แนบได้สูงสุด 4 รูป</small>
@@ -2392,7 +2396,7 @@ function render(){
     var d=document.createElement('div');d.className='rv';
     var h=document.createElement('div');h.className='h';
     var nm=document.createElement('span');nm.textContent=r.name;if(r.vote){var vc=document.createElement('small');vc.textContent=r.vote>0?'+1':'-1';vc.style.cssText='margin-left:8px;padding:1px 9px;border-radius:99px;background:color-mix(in srgb,var('+(r.vote>0?'--pink':'--sea')+') 75%,transparent)';nm.appendChild(vc)}
-    var st=document.createElement('span');st.className='stars';st.innerHTML=stars(r.rate);h.append(nm,st);
+    var st=document.createElement('span');st.className='stars';st.innerHTML=stars(r.rate);var side=document.createElement('span');side.className='rv-side';if(r.channel){var ch=document.createElement('span');ch.className='rv-ch';ch.textContent=r.channel;side.appendChild(ch)}side.appendChild(st);h.append(nm,side);
     var dt=document.createElement('div');dt.className='d';dt.textContent=new Date(r.ts).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
     var p=document.createElement('p');p.textContent=r.text||'';p.hidden=!r.text;d.append(h,dt,p);
     if(Array.isArray(r.images)&&r.images.length){
@@ -2443,9 +2447,10 @@ $('send').onclick=async function(){
       }
     }
     var r={name:name,rate:rate,vote:voteVal,text:text,images:imgs,ts:Date.now()};curPage=1;
+    var channel=$('ch').value.trim();if(channel)r.channel=channel;
     if(store){try{await store.doc('reviews/r'+r.ts+Math.floor(Math.random()*1e4)).set(r);try{localStorage.setItem(RV_KEY,String(Date.now()))}catch(_){}toast('ขอบคุณสำหรับรีวิวค่ะ');}catch(e){console.error(e);alert('บันทึกรีวิวไม่สำเร็จค่ะ ข้อความและรูปยังอยู่ ลองส่งใหม่ได้\n(รหัส: '+(e.code||e.name)+')');return}}
     else{reviews.push(r);render();toast('ขอบคุณสำหรับรีวิวค่ะ');}
-    $('tx').value='';$('lab').textContent='';rvDrafts.forEach(function(item){if(item.previewUrl&&item.previewUrl.indexOf('blob:')===0)URL.revokeObjectURL(item.previewUrl)});rvDrafts=[];renderRvPreviews();
+    $('tx').value='';$('ch').value='';$('lab').textContent='';rvDrafts.forEach(function(item){if(item.previewUrl&&item.previewUrl.indexOf('blob:')===0)URL.revokeObjectURL(item.previewUrl)});rvDrafts=[];renderRvPreviews();
     var sb=$('send').getBoundingClientRect();burst(sb.left+sb.width/2,sb.top,18);
     rate=0;pv=0;gate();[].forEach.call($('pick').children,function(c){c.firstChild.classList.remove('on')});
     closeWriteModal();
