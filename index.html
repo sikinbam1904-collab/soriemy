@@ -2428,9 +2428,22 @@ $('send').onclick=async function(){
   var voteVal=pv||1;
   sendingReview=true;$('send').disabled=true;var imgs=[];
   try{
-    if(rvDrafts.length){toast('กำลังเตรียมรูปรีวิว…');for(var i=0;i<rvDrafts.length;i++){var up=await smartUpload(rvDrafts[i].file);if(up&&isValidUrl(up.id))imgs.push(up.id);}}
+    if(rvDrafts.length){
+      toast('กำลังอัปโหลดรูปรีวิว…');
+      for(var i=0;i<rvDrafts.length;i++){
+        try{
+          if(!window.CLD)throw new Error('Cloudinary ยังไม่พร้อม');
+          var f=await normalizeImageForUpload(rvDrafts[i].file,1600,0.88);
+          var up=await window.CLD.upload(f);
+          imgs.push(up.id);
+        }catch(e){
+          alert('อัปโหลดรูปไม่สำเร็จ: '+e.message);
+          throw e;
+        }
+      }
+    }
     var r={name:name,rate:rate,vote:voteVal,text:text,images:imgs,ts:Date.now()};curPage=1;
-    if(store){try{await store.doc('reviews/r'+r.ts+Math.floor(Math.random()*1e4)).set(r);try{localStorage.setItem(RV_KEY,String(Date.now()))}catch(_){}toast('ขอบคุณสำหรับรีวิวค่ะ');}catch(e){reviews.push(r);render();toast('บันทึกลงฐานข้อมูลไม่ได้ กรุณาตรวจ Rules ค่ะ');}}
+    if(store){try{await store.doc('reviews/r'+r.ts+Math.floor(Math.random()*1e4)).set(r);try{localStorage.setItem(RV_KEY,String(Date.now()))}catch(_){}toast('ขอบคุณสำหรับรีวิวค่ะ');}catch(e){console.error(e);alert('บันทึกรีวิวไม่สำเร็จค่ะ ข้อความและรูปยังอยู่ ลองส่งใหม่ได้\n(รหัส: '+(e.code||e.name)+')');return}}
     else{reviews.push(r);render();toast('ขอบคุณสำหรับรีวิวค่ะ');}
     $('tx').value='';$('lab').textContent='';rvDrafts.forEach(function(item){if(item.previewUrl&&item.previewUrl.indexOf('blob:')===0)URL.revokeObjectURL(item.previewUrl)});rvDrafts=[];renderRvPreviews();
     var sb=$('send').getBoundingClientRect();burst(sb.left+sb.width/2,sb.top,18);
