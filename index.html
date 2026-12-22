@@ -2398,7 +2398,7 @@ function render(){
     var st=document.createElement('span');st.className='stars';st.innerHTML=stars(r.rate);var side=document.createElement('span');side.className='rv-side';side.appendChild(st);h.append(nm,side);
     var dt=document.createElement('div');dt.className='d';dt.textContent=new Date(r.ts).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
     var p=document.createElement('p');p.textContent=r.text||'';p.hidden=!r.text;d.append(h,dt,p);
-    if(r.channel){var ch=document.createElement('div');ch.className='rv-ch';ch.textContent=r.channel;ch.style.cssText='width:fit-content;margin-bottom:4px';d.prepend(ch)}
+    if(r.channel){var ch=document.createElement('div');ch.className='rv-ch';ch.textContent=r.channel;ch.style.cssText='width:fit-content;margin:0 0 4px auto';d.prepend(ch)}
     if(Array.isArray(r.images)&&r.images.length){
       var box=document.createElement('div');box.className='rv-imgs';
       r.images.forEach(function(url,idx){
