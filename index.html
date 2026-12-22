@@ -4788,7 +4788,7 @@ function open(){
   var st=el('div','sk-status');st.id='skStatus';st.setAttribute('role','status');
   box.append(sr,res,st);
   if(window.isAdmin)admin(box);
-  else box.appendChild(el('small','sk-hint','ยังไม่มีรหัสสมาชิก? ทักร้านเพื่อสมัครได้เลยค่ะ'));
+  else box.appendChild(el('small','sk-hint','ยังไม่มีรหัสสมาชิก? ติดต่อร้านเพื่อสมัครได้เลยค่ะ'));
   o.appendChild(box);
   if(code.value&&store&&!window.isAdmin)lookup(code.value);
 }
