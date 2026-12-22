@@ -60,7 +60,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 .petal-layer{position:fixed;inset:0;z-index:25;overflow:hidden;pointer-events:none}
 .petal-rain{position:absolute;top:-28px;pointer-events:none;will-change:transform,opacity;animation:petalFall var(--dur,9s) linear var(--del,0s) infinite}
-.petal-rain svg{width:100%;height:100%;display:block;animation:petalSway var(--sway,3.6s) ease-in-out var(--del,0s) infinite alternate;filter:drop-shadow(0 2px 4px rgba(0,0,0,.06))}
+.petal-rain svg,.petal-rain img{object-fit:contain;width:100%;height:100%;display:block;animation:petalSway var(--sway,3.6s) ease-in-out var(--del,0s) infinite alternate;filter:drop-shadow(0 2px 4px rgba(0,0,0,.06))}
 @keyframes petalFall{0%{transform:translate3d(0,-24px,0) rotate(0deg);opacity:0}12%{opacity:var(--op,.75)}88%{opacity:var(--op,.75)}100%{transform:translate3d(var(--drift,45px),calc(100vh + 40px),0) rotate(var(--rot,360deg));opacity:0}}
 @keyframes petalSway{0%{transform:translateX(-12px) rotateY(0deg)}100%{transform:translateX(12px) rotateY(45deg)}}
 
@@ -1142,12 +1142,25 @@ body.admin-mode .hl-it.hl-adm{display:flex!important}
     </div>
 
     <h3>เอฟเฟคโปรย & จิ้มจอ</h3>
+    <b style="display:block;margin-bottom:6px">เอฟเฟคโปรย</b>
     <div class="eff-grid" id="effGrid">
       <button type="button" class="th" data-eff="sakura">🌸 <span>ซากุระ</span></button>
       <button type="button" class="th" data-eff="heart">💗 <span>หัวใจ</span></button>
       <button type="button" class="th" data-eff="snow">❄️ <span>เกล็ดหิมะ</span></button>
       <button type="button" class="th" data-eff="none">🚫 <span>ปิดเอฟเฟค</span></button>
+      <button type="button" class="th" data-eff="custom">🖼️ <span>รูปของฉัน</span></button>
     </div>
+    <label class="btn full" style="margin:6px 0 10px">อัปโหลดรูปโปรย<input type="file" id="effFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+    <b style="display:block;margin:6px 0">เอฟเฟคจิ้มจอ</b>
+    <div class="eff-grid" id="tapGrid">
+      <button type="button" class="th" data-eff="sakura">🌸 <span>ซากุระ</span></button>
+      <button type="button" class="th" data-eff="heart">💗 <span>หัวใจ</span></button>
+      <button type="button" class="th" data-eff="snow">❄️ <span>เกล็ดหิมะ</span></button>
+      <button type="button" class="th" data-eff="none">🚫 <span>ปิดเอฟเฟค</span></button>
+      <button type="button" class="th" data-eff="custom">🖼️ <span>รูปของฉัน</span></button>
+    </div>
+    <label class="btn full" style="margin:6px 0 10px">อัปโหลดรูปจิ้มจอ<input type="file" id="tapFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+    <small style="display:block;color:var(--sub);margin-bottom:10px">แนะนำรูป PNG พื้นหลังโปร่งใส</small>
 
     <h3>รูปพื้นหลังเว็บ (ปรับเข้มจางได้)</h3>
     <input id="edBgUrl" placeholder="วางลิงก์รูปพื้นหลัง (หรือกดอัปโหลดด้านล่าง)">
@@ -2228,7 +2241,8 @@ async function smartUpload(file){
   return {id:await compressImageToDataUrl(file,960,0.78)};
 }
 
-var curEffect='sakura';
+var curEffect='sakura',effImg='',curTap='sakura',tapImg='';
+function effImage(u){var im=document.createElement('img');im.src=u;im.alt='';return im}
 function effectSvgInner(type,col){
   if(type==='heart')return '<svg viewBox="0 0 24 24" fill="'+col+'"><path d="M12 20.5s-7.5-4.7-7.5-10.5a4.2 4.2 0 017.5-2.7A4.2 4.2 0 0119.5 10c0 5.8-7.5 10.5-7.5 10.5z"/></svg>';
   if(type==='snow')return '<svg viewBox="0 0 24 24" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/><path d="M9 5l3 2.5L15 5M9 19l3-2.5 3 2.5M5 9l2.5 3L5 15M19 9l-2.5 3 2.5 3"/></svg>';
@@ -2247,18 +2261,48 @@ function renderPetals(type){
     var sz=type==='snow'?14+(i%4)*3:12+(i%5)*3,left=(i*5+((i*17)%9)-4).toFixed(1),dur=(8.5+(i%6)*1.8).toFixed(1)+'s',del=(-((i*1.3)%8)).toFixed(1)+'s',sway=(3.2+(i%4)*0.7).toFixed(1)+'s',drift=((i%2===0?1:-1)*(24+(i%5)*14))+'px',rot=((i%2===0?1:-1)*(260+(i%4)*90))+'deg',col=(type==='snow')?'#ffffff':((i%2===0)?'var(--pink)':'var(--sea)');
     if(type==='heart'&&i%2===1)col='var(--acc)';
     d.style.cssText='left:'+left+'%;width:'+sz+'px;height:'+sz+'px;--dur:'+dur+';--del:'+del+';--sway:'+sway+';--drift:'+drift+';--rot:'+rot+';--op:'+(0.56+(i%3)*0.12).toFixed(2);
-    d.innerHTML=effectSvgInner(type,col);layer.appendChild(d);
+    if(type==='custom'){d.style.width=d.style.height=(sz*1.8)+'px';d.appendChild(effImage(effImg))}else d.innerHTML=effectSvgInner(type,col);layer.appendChild(d);
   }
 }
-function applyEffect(type){
-  curEffect=['sakura','heart','snow','none'].indexOf(type)>-1?type:'sakura';renderPetals(curEffect);
-  [].forEach.call(document.querySelectorAll('#effGrid .th'),function(b){b.classList.toggle('on',b.dataset.eff===curEffect)});
+function effName(t,u){return ['sakura','heart','snow','custom','none'].indexOf(t)<0||(t==='custom'&&!u)?'sakura':t}
+function markEffects(){
+  [['effGrid',curEffect],['tapGrid',curTap]].forEach(function(g){[].forEach.call(document.querySelectorAll('#'+g[0]+' .th'),function(b){b.classList.toggle('on',b.dataset.eff===g[1])})});
 }
-[].forEach.call(document.querySelectorAll('#effGrid .th'),function(b){
-  b.onclick=function(){
-    var eff=b.dataset.eff;applyEffect(eff);
-    if(!store)return toast('เปลี่ยนเอฟเฟคแล้วค่ะ (ยังไม่เชื่อมฐานข้อมูล)');
-    store.doc('site/effect').set({key:'effect',type:eff}).then(function(){toast('บันทึกเอฟเฟคแล้วค่ะ')},function(){toast('บันทึกเอฟเฟคไม่สำเร็จ')});
+function applyEffect(type,img,tap,tapPic){
+  var ok=function(u){return u&&/^https:\/\//.test(u)};
+  if(ok(img))effImg=img;if(ok(tapPic))tapImg=tapPic;
+  curEffect=effName(type,effImg);curTap=effName(tap||type,tapImg);
+  renderPetals(curEffect);markEffects();
+}
+function saveEffect(){
+  if(!store)return toast('เปลี่ยนเอฟเฟคแล้วค่ะ (ยังไม่เชื่อมฐานข้อมูล)');
+  store.doc('site/effect').set({key:'effect',type:curEffect,img:effImg,tap:curTap,tapImg:tapImg}).then(function(){toast('บันทึกเอฟเฟคแล้วค่ะ')},function(){toast('บันทึกเอฟเฟคไม่สำเร็จ')});
+}
+[['effGrid',false],['tapGrid',true]].forEach(function(g){
+  [].forEach.call(document.querySelectorAll('#'+g[0]+' .th'),function(b){
+    b.onclick=function(){
+      var eff=b.dataset.eff;
+      if(eff==='custom'&&!(g[1]?tapImg:effImg))return toast('กดอัปโหลดรูปก่อนนะคะ');
+      if(g[1])curTap=eff;else{curEffect=eff;renderPetals(eff)}
+      markEffects();saveEffect();
+    };
+  });
+});
+[['effFile',false],['tapFile',true]].forEach(function(g){
+  $(g[0]).onchange=async function(){
+    var f=this.files[0];this.value='';if(!f)return;
+    if(!window.CLD)return toast('ยังไม่ได้ตั้งค่าที่เก็บรูป');
+    toast('กำลังอัปโหลดรูป…');
+    try{
+      if(f.type!=='image/gif'){
+        var im=await createImageBitmap(f),k=Math.min(1,160/Math.max(im.width,im.height)),c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        f=await new Promise(function(ok){c.toBlob(ok,'image/png')});
+      }
+      var url=(await window.CLD.upload(f)).id;
+      if(g[1]){tapImg=url;curTap='custom'}else{effImg=url;curEffect='custom';renderPetals('custom')}
+      markEffects();saveEffect();
+    }catch(err){console.error(err);toast('อัปโหลดรูปไม่สำเร็จ')}
   };
 });
 applyEffect('sakura');
@@ -2357,7 +2401,7 @@ $('rvFiles').onchange=function(){
   if(fs.length>left)toast('แนบได้สูงสุด 4 รูปต่อรีวิวค่ะ');renderRvPreviews();
 };
 
-var reviews=[],store=null,PER_PAGE=10,curPage=1;
+var reviews=[],store=null,PER_PAGE=20,curPage=1;
 function renderPager(totalItems){
   var pg=$('pager');pg.textContent='';var totalPages=Math.ceil(totalItems/PER_PAGE);
   if(totalPages<=1){pg.hidden=true;return}
@@ -2580,7 +2624,7 @@ function applySite(){
   if(chg('highlights'))renderHl();
   if(chg('starColor')&&site.starColor){showStar(site.starColor.color);try{localStorage.setItem('piggypie_quritax_5aa3f_star',site.starColor.color)}catch(e){}}
   if(chg('fonts')&&site.fonts){try{localStorage.setItem('piggypie_quritax_5aa3f_fonts',JSON.stringify(site.fonts))}catch(e){}applyFonts(site.fonts)}
-  if(chg('effect')&&site.effect&&site.effect.type)applyEffect(site.effect.type);
+  if(chg('effect')&&site.effect&&site.effect.type)applyEffect(site.effect.type,site.effect.img,site.effect.tap,site.effect.tapImg||site.effect.img);
   if(chg('divider')&&site.divider){applyDivider(site.divider);try{localStorage.setItem('piggypie_quritax_5aa3f_divider',JSON.stringify(site.divider));}catch(e){}}
   if(chg('cardDecos')&&site.cardDecos&&Array.isArray(site.cardDecos.items)){cardDecos=site.cardDecos.items;try{localStorage.setItem('piggypie_quritax_5aa3f_card_decos',JSON.stringify(cardDecos));}catch(e){}renderDecoAdmin();renderCardDecosOnPage();}
   if(chg('bgImg'))applyBgImg(site.bgImg);if(chg('sections')){applySections(site.sections&&site.sections.map);
@@ -2667,11 +2711,11 @@ setTimeout(function(){
 var LAB=['','ยังมีอะไรให้ปรับได้อีกนะ','พอใช้ค่ะ','ดีเลยนะ','ชอบมากเลย','ประทับใจสุดๆ'];
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 function burst(x,y,n){
-  if(RM||curEffect==='none')return;
+  if(RM||curTap==='none')return;
   for(var i=0;i<n;i++){
-    var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','pt');
-    s.style.left=x+'px';s.style.top=y+'px';if(curEffect==='snow'){s.style.color='#fff';s.style.fill='none'}else if(i%3==1)s.style.fill='var(--sea)';else if(curEffect==='heart'&&i%3==2)s.style.fill='var(--acc)';
-    s.innerHTML=effectBurstPath(curEffect);document.body.appendChild(s);
+    var own=curTap==='custom',s=own?effImage(tapImg):document.createElementNS('http://www.w3.org/2000/svg','svg');if(own){s.style.width=s.style.height='28px';s.style.margin='-14px';s.style.objectFit='contain'}else s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','pt');
+    s.style.left=x+'px';s.style.top=y+'px';if(curTap==='snow'){s.style.color='#fff';s.style.fill='none'}else if(i%3==1)s.style.fill='var(--sea)';else if(curTap==='heart'&&i%3==2)s.style.fill='var(--acc)';
+    if(!own)s.innerHTML=effectBurstPath(curTap);document.body.appendChild(s);
     (function(s,a,d,r){requestAnimationFrame(function(){requestAnimationFrame(function(){s.style.transform='translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d+40)+'px) rotate('+r+'deg)';s.style.opacity='0';})});setTimeout(function(){s.remove()},1000)})(s,Math.random()*6.28,30+Math.random()*(n>8?100:55),Math.random()*360);
   }
 }
