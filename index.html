@@ -346,7 +346,7 @@ html,body,.glass,nav,.btn,.chip,input,textarea,.pay,.ct a,.alb,.pg-btn,.rule-pil
 .deco-stage-card *{pointer-events:none!important}
 .deco-stage-overlay{position:absolute;inset:0;z-index:20;pointer-events:none}
 .deco-stage-card .avatar-wrap{position:relative;z-index:8}
-.deco-stage-hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);font-size:11px;color:var(--sub);pointer-events:none;text-align:center;white-space:nowrap;z-index:30}
+.deco-stage-hint{width:fit-content;max-width:100%;margin:10px auto 0;line-height:1.5;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);font-size:11px;color:var(--sub);pointer-events:none;text-align:center;white-space:normal;z-index:30}
 .deco-stage .deco-prev-img{position:absolute;transform-origin:center center;cursor:grab;user-select:none;max-width:none;height:auto;display:block;z-index:25;pointer-events:auto;touch-action:none}
 .deco-stage .deco-prev-img:active{cursor:grabbing}
 .tw{position:absolute;fill:var(--acc);pointer-events:none;opacity:0;animation:twk 2.4s ease-in-out infinite;z-index:4}
@@ -1095,8 +1095,8 @@ body.admin-mode .hl-it.hl-adm{display:flex!important}
         <label class="btn sm"><i data-ic="image"></i>เพิ่มของตกแต่ง<input type="file" id="decoFile" accept="image/png,image/gif,image/webp,image/*" multiple hidden></label>
       </div>
       <div class="deco-list" id="decoList"></div>
+      <div class="deco-stage-hint" id="decoStageHint">พรีวิวกรอบการ์ด<br>(ลากรูปเพื่อย้ายตำแหน่งได้ทันที)</div>
       <div class="deco-stage" id="decoStage">
-        <div class="deco-stage-hint" id="decoStageHint">พรีวิวกรอบการ์ด<br>(ลากรูปเพื่อย้ายตำแหน่งได้ทันที)</div>
       </div>
       <div class="adj-sliders" id="decoControls" hidden>
         <div class="adj-row"><span>ขนาด (กว้าง px)</span><input type="range" id="decoSize" min="20" max="420" value="100" style="flex:1"><b id="decoSizeVal">100px</b></div>
@@ -1160,6 +1160,11 @@ body.admin-mode .hl-it.hl-adm{display:flex!important}
       <button type="button" class="th" data-eff="custom">🖼️ <span>รูปของฉัน</span></button>
     </div>
     <label class="btn full" style="margin:6px 0 10px">อัปโหลดรูปจิ้มจอ<input type="file" id="tapFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+    <small style="display:block;margin-bottom:6px;color:var(--sub)">ตอนจิ้มจอให้แสดงแบบ</small>
+    <div class="eff-grid" id="tapModeGrid">
+      <button type="button" class="th" data-mode="burst">✨ <span>เอฟเฟคกระจาย</span></button>
+      <button type="button" class="th" data-mode="single">🖼️ <span>ภาพเดี่ยวลอยตาม</span></button>
+    </div>
     <small style="display:block;color:var(--sub);margin-bottom:10px">แนะนำรูป PNG พื้นหลังโปร่งใส</small>
 
     <h3>รูปพื้นหลังเว็บ (ปรับเข้มจางได้)</h3>
@@ -2241,7 +2246,7 @@ async function smartUpload(file){
   return {id:await compressImageToDataUrl(file,960,0.78)};
 }
 
-var curEffect='sakura',effImg='',curTap='sakura',tapImg='';
+var curEffect='sakura',effImg='',curTap='sakura',tapImg='',tapMode='burst',follower=null,fx=null,fy=null,ftouch=false;
 function effImage(u){var im=document.createElement('img');im.src=u;im.alt='';return im}
 function effectSvgInner(type,col){
   if(type==='heart')return '<svg viewBox="0 0 24 24" fill="'+col+'"><path d="M12 20.5s-7.5-4.7-7.5-10.5a4.2 4.2 0 017.5-2.7A4.2 4.2 0 0119.5 10c0 5.8-7.5 10.5-7.5 10.5z"/></svg>';
@@ -2267,8 +2272,28 @@ function renderPetals(type){
 function effName(t,u){return ['sakura','heart','snow','custom','none'].indexOf(t)<0||(t==='custom'&&!u)?'sakura':t}
 function markEffects(){
   [['effGrid',curEffect],['tapGrid',curTap]].forEach(function(g){[].forEach.call(document.querySelectorAll('#'+g[0]+' .th'),function(b){b.classList.toggle('on',b.dataset.eff===g[1])})});
+  [].forEach.call(document.querySelectorAll('#tapModeGrid .th'),function(b){b.classList.toggle('on',b.dataset.mode===tapMode)});
+  syncFollower();
 }
-function applyEffect(type,img,tap,tapPic){
+function syncFollower(){
+  if(follower){follower.remove();follower=null}
+  if(tapMode!=='single'||curTap==='none')return;
+  follower=document.createElement('div');
+  follower.style.cssText='position:fixed;left:0;top:0;width:48px;height:48px;pointer-events:none;z-index:2147483000;display:none;transition:transform .18s ease-out';
+  if(curTap==='custom'){var im=effImage(tapImg);im.style.cssText='width:100%;height:100%;object-fit:contain';follower.appendChild(im)}
+  else{follower.innerHTML=effectSvgInner(curTap,curTap==='snow'?'#ffffff':'var(--acc)');follower.firstChild.style.cssText='width:100%;height:100%;filter:drop-shadow(0 1px 3px rgba(0,0,0,.25))'}
+  document.body.appendChild(follower);
+  if(fx!==null)moveFollower(fx,fy,ftouch);
+}
+function moveFollower(x,y,touch){
+  fx=x;fy=y;ftouch=touch;if(!follower)return;
+  var off=touch?0:18;follower.style.display='block';
+  follower.style.transform='translate3d('+(x+off)+'px,'+(y+off)+'px,0) translate(-50%,-50%)';
+}
+['pointerdown','pointermove'].forEach(function(n){document.addEventListener(n,function(e){if(e.pointerType!=='touch')moveFollower(e.clientX,e.clientY,false)},true)});
+['touchstart','touchmove'].forEach(function(n){document.addEventListener(n,function(e){var t=e.touches[0];if(t)moveFollower(t.clientX,t.clientY,true)},{capture:true,passive:true})});
+function applyEffect(type,img,tap,tapPic,mode){
+  if(mode)tapMode=mode==='single'?'single':'burst';
   var ok=function(u){return u&&/^https:\/\//.test(u)};
   if(ok(img))effImg=img;if(ok(tapPic))tapImg=tapPic;
   curEffect=effName(type,effImg);curTap=effName(tap||type,tapImg);
@@ -2276,7 +2301,7 @@ function applyEffect(type,img,tap,tapPic){
 }
 function saveEffect(){
   if(!store)return toast('เปลี่ยนเอฟเฟคแล้วค่ะ (ยังไม่เชื่อมฐานข้อมูล)');
-  store.doc('site/effect').set({key:'effect',type:curEffect,img:effImg,tap:curTap,tapImg:tapImg}).then(function(){toast('บันทึกเอฟเฟคแล้วค่ะ')},function(){toast('บันทึกเอฟเฟคไม่สำเร็จ')});
+  store.doc('site/effect').set({key:'effect',type:curEffect,img:effImg,tap:curTap,tapImg:tapImg,tapMode:tapMode}).then(function(){toast('บันทึกเอฟเฟคแล้วค่ะ')},function(){toast('บันทึกเอฟเฟคไม่สำเร็จ')});
 }
 [['effGrid',false],['tapGrid',true]].forEach(function(g){
   [].forEach.call(document.querySelectorAll('#'+g[0]+' .th'),function(b){
@@ -2287,6 +2312,9 @@ function saveEffect(){
       markEffects();saveEffect();
     };
   });
+});
+[].forEach.call(document.querySelectorAll('#tapModeGrid .th'),function(b){
+  b.onclick=function(){tapMode=b.dataset.mode;markEffects();saveEffect()};
 });
 [['effFile',false],['tapFile',true]].forEach(function(g){
   $(g[0]).onchange=async function(){
@@ -2624,7 +2652,7 @@ function applySite(){
   if(chg('highlights'))renderHl();
   if(chg('starColor')&&site.starColor){showStar(site.starColor.color);try{localStorage.setItem('piggypie_quritax_5aa3f_star',site.starColor.color)}catch(e){}}
   if(chg('fonts')&&site.fonts){try{localStorage.setItem('piggypie_quritax_5aa3f_fonts',JSON.stringify(site.fonts))}catch(e){}applyFonts(site.fonts)}
-  if(chg('effect')&&site.effect&&site.effect.type)applyEffect(site.effect.type,site.effect.img,site.effect.tap,site.effect.tapImg||site.effect.img);
+  if(chg('effect')&&site.effect&&site.effect.type)applyEffect(site.effect.type,site.effect.img,site.effect.tap,site.effect.tapImg||site.effect.img,site.effect.tapMode||'burst');
   if(chg('divider')&&site.divider){applyDivider(site.divider);try{localStorage.setItem('piggypie_quritax_5aa3f_divider',JSON.stringify(site.divider));}catch(e){}}
   if(chg('cardDecos')&&site.cardDecos&&Array.isArray(site.cardDecos.items)){cardDecos=site.cardDecos.items;try{localStorage.setItem('piggypie_quritax_5aa3f_card_decos',JSON.stringify(cardDecos));}catch(e){}renderDecoAdmin();renderCardDecosOnPage();}
   if(chg('bgImg'))applyBgImg(site.bgImg);if(chg('sections')){applySections(site.sections&&site.sections.map);
@@ -2712,6 +2740,7 @@ var LAB=['','ยังมีอะไรให้ปรับได้อีก�
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 function burst(x,y,n){
   if(RM||curTap==='none')return;
+  if(tapMode==='single'&&n<=8)return;
   for(var i=0;i<n;i++){
     var own=curTap==='custom',s=own?effImage(tapImg):document.createElementNS('http://www.w3.org/2000/svg','svg');if(own){s.style.width=s.style.height='28px';s.style.margin='-14px';s.style.objectFit='contain'}else s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','pt');
     s.style.left=x+'px';s.style.top=y+'px';if(curTap==='snow'){s.style.color='#fff';s.style.fill='none'}else if(i%3==1)s.style.fill='var(--sea)';else if(curTap==='heart'&&i%3==2)s.style.fill='var(--acc)';
