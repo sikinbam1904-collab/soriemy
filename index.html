@@ -1134,7 +1134,7 @@ body.admin-mode .hl-it.hl-adm{display:flex!important}
     <h4 style="margin:14px 0 0">ธีมที่บันทึกไว้</h4>
     <div class="themes" id="myThemes" style="margin-top:8px"></div>
     <h4 style="margin:14px 0 6px">สีดาวรีวิว</h4>
-    <div class="cp"><input type="color" id="starColor" value="#e8b86a" aria-label="เลือกสีดาวรีวิว"><span class="stars" id="starPreview"></span><button class="btn sm" id="starSave" type="button">บันทึกสีดาว</button><button class="btn sm" id="starReset" type="button">ใช้สีเดิม</button></div>
+    <div class="cp"><select id="starShapeSel" aria-label="รูปคะแนนรีวิว" style="width:auto;margin:0;padding:6px 10px;font-size:12px"><option value="star">★ ดาว</option><option value="heart">♥ หัวใจ</option></select><input type="color" id="starColor" value="#e8b86a" aria-label="เลือกสีดาวรีวิว"><span class="stars" id="starPreview"></span><button class="btn sm" id="starSave" type="button">บันทึกสีดาว</button><button class="btn sm" id="starReset" type="button">ใช้สีเดิม</button></div>
     <div class="cp" style="margin-top:8px">
       <input type="file" id="themeImagePicker" accept="image/*" hidden>
       <button class="btn sm" id="pickThemeImage" type="button">ดูดโทนสีจากรูปภาพ</button>
@@ -1152,6 +1152,8 @@ body.admin-mode .hl-it.hl-adm{display:flex!important}
       </select><select id="cbgFit" style="flex:1;min-width:140px;margin:0;padding:6px 10px;font-size:12px"><option value="cover">เต็มการ์ด (ครอป)</option><option value="repeat">เต็มความกว้าง ต่อซ้ำลงมา</option></select></div>
     <div class="adj-row" style="margin:8px 0"><span>ความเข้ม</span><input type="range" id="cbgOp" min="5" max="100" value="40"></div>
     <div class="cp"><label class="btn sm">อัปโหลดรูปพื้นหลังการ์ด<input type="file" id="cbgFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label><button class="btn sm" type="button" id="cbgDel">ลบรูปการ์ดนี้</button></div>
+      <button class="btn sm" type="button" id="cbgPrevBtn" style="margin-top:8px">👀 ดูพรีวิวการ์ดจริง</button>
+      <div id="cbgPrev" hidden style="max-height:380px;overflow:auto;margin:8px 0;padding:8px;border:1px dashed var(--sub);border-radius:14px"></div>
 
     <h3>เอฟเฟคโปรย & จิ้มจอ</h3>
     <b style="display:block;margin-bottom:6px">เอฟเฟคโปรย</b>
@@ -1218,10 +1220,13 @@ body.admin-mode .hl-it.hl-adm{display:flex!important}
         <button class="btn sm" id="wDel" type="button">ลบมาสคอต</button>
         <button class="btn sm" id="saveWSizeBtn" type="button">บันทึกขนาดมาสคอต</button>
       </div>
+      <button class="btn sm" type="button" id="wPrevBtn" style="margin-top:8px">👀 ดูพรีวิวมาสคอตบนการ์ดจริง</button>
+      <div id="wPrev" hidden style="max-height:380px;overflow:auto;margin:8px 0;padding:8px;border:1px dashed var(--sub);border-radius:14px"></div>
     </div>
     <input id="edMusicUrl" placeholder="วางลิงก์ไฟล์เพลง .mp3 (หรือกดอัปโหลดด้านล่าง)">
     <div class="cp">
       <button class="btn sm" id="saveMusicUrl" type="button">บันทึกลิงก์เพลง</button>
+      <button class="btn sm" type="button" id="testMusic">▶ ทดลองฟังเพลง</button>
       <label class="btn sm">อัปโหลดเพลง mp3<input type="file" id="mFile" accept="audio/mpeg,.mp3" hidden></label>
       <button class="btn sm" id="mDel" type="button">ลบเพลง</button>
     </div>
@@ -1631,7 +1636,8 @@ var P={
 function ic(n){return '<svg class="i a-'+n+'" viewBox="0 0 24 24">'+P[n]+'</svg>'}
 function icons(root){[].forEach.call((root||document).querySelectorAll('i[data-ic]'),function(e){e.outerHTML=ic(e.dataset.ic)})}
 var $=function(i){return document.getElementById(i)};
-function starSvg(on){return '<svg viewBox="0 0 24 24" class="'+(on?'f':'')+'">'+P.star+'</svg>'}
+var starShape='star';
+function starSvg(on){return '<svg viewBox="0 0 24 24" class="'+(on?'f':'')+'">'+P[starShape==='heart'?'heart':'star']+'</svg>'}
 function stars(n){var s='';for(var i=1;i<=5;i++)s+=starSvg(i<=Math.round(n));return s}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1800)}
 function isValidUrl(u){return typeof u==='string'&&(/^(https?:\/\/|data:image\/)/i.test(u.trim()))}
@@ -2639,17 +2645,57 @@ var cardBg={};
 function applyCardBg(){
   var el=$('cardBgStyle');if(!el){el=document.createElement('style');el.id='cardBgStyle';document.head.appendChild(el)}
   el.textContent=Object.keys(cardBg).map(function(id){
-    var c=cardBg[id];if(!/^s-[a-z]+$/.test(id)||!c||!/^https:\/\/[^"\\\s<>]+$/.test(c.u))return '';
-    var veil='color-mix(in srgb,var(--bg) '+(100-(+c.o||40))+'%,transparent)';
-    return '#'+id+'{background-image:linear-gradient('+veil+','+veil+'),url("'+c.u+'")!important;background-position:center top!important;background-size:'+(c.f==='repeat'?'100% auto':'cover')+'!important;background-repeat:'+(c.f==='repeat'?'repeat-y':'no-repeat')+'!important}';
+    var c=cardBg[id];if(!/^s-[a-z]+$/.test(id)||!cardBgDecl(c))return '';
+    return '#'+id+'{'+cardBgDecl(c)+'}';
   }).join('\n');
+  previewCard('cbgPrev',$('cbgCard').value);
 }
+function cardBgDecl(c){
+  if(!c||!/^https:\/\/[^"\\\s<>]+$/.test(c.u))return '';
+  var veil='color-mix(in srgb,var(--bg) '+(100-(+c.o||40))+'%,transparent)';
+  return 'background-image:linear-gradient('+veil+','+veil+'),url("'+c.u+'")!important;background-position:center top!important;background-size:'+(c.f==='repeat'?'100% auto':'cover')+'!important;background-repeat:'+(c.f==='repeat'?'repeat-y':'no-repeat')+'!important';
+}
+function previewCard(boxId,cardId,mascot){
+  var box=$(boxId),src=$(cardId);if(!box||box.hidden||!src)return;
+  var c=src.cloneNode(true);c.removeAttribute('id');c.hidden=false;c.classList.remove('rev');c.classList.add('in');c.setAttribute('inert','');
+  c.style.cssText+=';opacity:1;transform:none;margin:0;width:528px;pointer-events:none;'+cardBgDecl(cardBg[cardId]);
+  c.style.zoom=Math.min(1,((box.clientWidth||320)-16)/528);
+  if(mascot){var f=c.querySelector('.flip');if(f){f.classList.remove('back');[].forEach.call(f.querySelectorAll('.fi,.fa,.fb'),function(x){x.style.transition='none'})}}
+  var top=box.scrollTop;box.textContent='';box.appendChild(c);box.scrollTop=top;
+}
+function refreshMascotPrev(){previewCard('wPrev','s-list',true)}
+$('cbgPrevBtn').onclick=function(){$('cbgPrev').hidden=!$('cbgPrev').hidden;previewCard('cbgPrev',$('cbgCard').value)};
+$('wPrevBtn').onclick=function(){$('wPrev').hidden=!$('wPrev').hidden;refreshMascotPrev()};
+$('wSize').addEventListener('input',refreshMascotPrev);
+new MutationObserver(refreshMascotPrev).observe($('fa'),{childList:true,subtree:true,attributes:true});
+var testAud=null;
+function stopTest(){if(testAud){testAud.pause();testAud=null}$('testMusic').textContent='▶ ทดลองฟังเพลง'}
+$('testMusic').onclick=function(){
+  if(testAud)return stopTest();
+  var u=$('edMusicUrl').value.trim()||(aud&&aud.src)||'';
+  if(!u)return toast('วางลิงก์เพลงก่อนนะคะ');
+  playOn(false);
+  var t=testAud=new Audio(u);$('testMusic').textContent='❚❚ หยุดทดลองฟัง';
+  var fail=function(){if(testAud!==t)return;stopTest();toast('เล่นลิงก์นี้ไม่ได้ ต้องเป็นลิงก์ไฟล์เพลงโดยตรง เช่น .mp3')};
+  t.onerror=fail;t.onended=stopTest;t.play().catch(fail);
+};
+$('edMusicUrl').addEventListener('input',stopTest);
+function setStarShape(v){
+  starShape=v==='heart'?'heart':'star';$('starShapeSel').value=starShape;
+  [].forEach.call(document.querySelectorAll('#pick svg,#starPreview svg'),function(x){x.innerHTML=P[starShape]});
+  render();
+}
+$('starShapeSel').onchange=function(){
+  setStarShape(this.value);
+  if(!store)return toast('เปลี่ยนแล้วค่ะ (ยังไม่เชื่อมฐานข้อมูล)');
+  store.doc('site/starShape').set({key:'starShape',v:starShape}).then(function(){toast('บันทึกรูปคะแนนแล้วค่ะ')},function(){toast('บันทึกไม่สำเร็จ')});
+};
 function syncCardBgUI(){var c=cardBg[$('cbgCard').value]||{};$('cbgOp').value=c.o||40;$('cbgFit').value=c.f||'cover'}
 function saveCardBg(){
   if(!store)return toast('ยังไม่ได้เชื่อมต่อฐานข้อมูลค่ะ');
   store.doc('site/cardBg').set({key:'cardBg',data:JSON.stringify(cardBg)}).then(function(){toast('บันทึกพื้นหลังการ์ดแล้วค่ะ')},function(){toast('บันทึกพื้นหลังการ์ดไม่สำเร็จ')});
 }
-$('cbgCard').onchange=syncCardBgUI;
+$('cbgCard').onchange=function(){syncCardBgUI();previewCard('cbgPrev',this.value)};
 $('cbgOp').oninput=$('cbgFit').oninput=function(){var c=cardBg[$('cbgCard').value];if(!c)return;c.o=+$('cbgOp').value;c.f=$('cbgFit').value;applyCardBg()};
 $('cbgOp').onchange=$('cbgFit').onchange=function(){if(cardBg[$('cbgCard').value])saveCardBg()};
 $('cbgDel').onclick=function(){delete cardBg[$('cbgCard').value];applyCardBg();syncCardBgUI();saveCardBg()};
@@ -2699,6 +2745,7 @@ function applySite(){
   if(chg('starColor')&&site.starColor){showStar(site.starColor.color);try{localStorage.setItem('piggypie_quritax_5aa3f_star',site.starColor.color)}catch(e){}}
   if(chg('fonts')&&site.fonts){try{localStorage.setItem('piggypie_quritax_5aa3f_fonts',JSON.stringify(site.fonts))}catch(e){}applyFonts(site.fonts)}
   if(chg('cardBg')&&site.cardBg){try{cardBg=JSON.parse(site.cardBg.data)||{}}catch(e){cardBg={}}applyCardBg();syncCardBgUI()}
+  if(chg('starShape')&&site.starShape)setStarShape(site.starShape.v);
   if(chg('effect')&&site.effect&&site.effect.type)applyEffect(site.effect.type,site.effect.img,site.effect.tap,site.effect.tapImg||site.effect.img,site.effect.tapMode||'burst',site.effect.tapSize,site.effect.fallSize);
   if(chg('divider')&&site.divider){applyDivider(site.divider);try{localStorage.setItem('piggypie_quritax_5aa3f_divider',JSON.stringify(site.divider));}catch(e){}}
   if(chg('cardDecos')&&site.cardDecos&&Array.isArray(site.cardDecos.items)){cardDecos=site.cardDecos.items;try{localStorage.setItem('piggypie_quritax_5aa3f_card_decos',JSON.stringify(cardDecos));}catch(e){}renderDecoAdmin();renderCardDecosOnPage();}
