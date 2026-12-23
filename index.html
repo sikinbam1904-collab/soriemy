@@ -1637,7 +1637,9 @@ function ic(n){return '<svg class="i a-'+n+'" viewBox="0 0 24 24">'+P[n]+'</svg>
 function icons(root){[].forEach.call((root||document).querySelectorAll('i[data-ic]'),function(e){e.outerHTML=ic(e.dataset.ic)})}
 var $=function(i){return document.getElementById(i)};
 var starShape='star';
-function starSvg(on){return '<svg viewBox="0 0 24 24" class="'+(on?'f':'')+'">'+P[starShape==='heart'?'heart':'star']+'</svg>'}
+var RATE_HEART='<path stroke-linejoin="round" d="M12 21C11.4 21 2 15.3 2 8.8C2 5.8 4.3 3.5 7.2 3.5C9.3 3.5 11.1 4.7 12 6.5C12.9 4.7 14.7 3.5 16.8 3.5C19.7 3.5 22 5.8 22 8.8C22 15.3 12.6 21 12 21Z"/>';
+function shapePath(){return starShape==='heart'?RATE_HEART:P.star}
+function starSvg(on){return '<svg viewBox="0 0 24 24" class="'+(on?'f':'')+'">'+shapePath()+'</svg>'}
 function stars(n){var s='';for(var i=1;i<=5;i++)s+=starSvg(i<=Math.round(n));return s}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1800)}
 function isValidUrl(u){return typeof u==='string'&&(/^(https?:\/\/|data:image\/)/i.test(u.trim()))}
@@ -2682,7 +2684,7 @@ $('testMusic').onclick=function(){
 $('edMusicUrl').addEventListener('input',stopTest);
 function setStarShape(v){
   starShape=v==='heart'?'heart':'star';$('starShapeSel').value=starShape;
-  [].forEach.call(document.querySelectorAll('#pick svg,#starPreview svg'),function(x){x.innerHTML=P[starShape]});
+  [].forEach.call(document.querySelectorAll('#pick svg,#starPreview svg'),function(x){x.innerHTML=shapePath()});
   render();
 }
 $('starShapeSel').onchange=function(){
