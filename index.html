@@ -1151,6 +1151,7 @@ body.admin-mode .hl-it.hl-adm{display:flex!important}
       <button type="button" class="th" data-eff="custom">🖼️ <span>รูปของฉัน</span></button>
     </div>
     <label class="btn full" style="margin:6px 0 10px">อัปโหลดรูปโปรย<input type="file" id="effFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+    <div class="adj-row" style="margin:4px 0 10px"><span>ขนาดโปรย</span><input type="range" id="fallSize" min="60" max="400" step="4"></div>
     <b style="display:block;margin:6px 0">เอฟเฟคจิ้มจอ</b>
     <div class="eff-grid" id="tapGrid">
       <button type="button" class="th" data-eff="sakura">🌸 <span>ซากุระ</span></button>
@@ -1165,6 +1166,7 @@ body.admin-mode .hl-it.hl-adm{display:flex!important}
       <button type="button" class="th" data-mode="burst">✨ <span>เอฟเฟคกระจาย</span></button>
       <button type="button" class="th" data-mode="single">🖼️ <span>ภาพเดี่ยวลอยตาม</span></button>
     </div>
+    <div class="adj-row" style="margin:4px 0 10px"><span>ขนาดรูปเมาส์ / จิ้มจอ</span><input type="range" id="tapSize" min="32" max="240" step="4"></div>
     <small style="display:block;color:var(--sub);margin-bottom:10px">แนะนำรูป PNG พื้นหลังโปร่งใส</small>
 
     <h3>รูปพื้นหลังเว็บ (ปรับเข้มจางได้)</h3>
@@ -2246,7 +2248,7 @@ async function smartUpload(file){
   return {id:await compressImageToDataUrl(file,960,0.78)};
 }
 
-var curEffect='sakura',effImg='',curTap='sakura',tapImg='',tapMode='burst',follower=null,fx=null,fy=null,ftouch=false;
+var curEffect='sakura',effImg='',curTap='sakura',tapImg='',tapMode='burst',follower=null,tapSize=72,fallScale=100,fx=null,fy=null,ftouch=false;
 function effImage(u){var im=document.createElement('img');im.src=u;im.alt='';return im}
 function effectSvgInner(type,col){
   if(type==='heart')return '<svg viewBox="0 0 24 24" fill="'+col+'"><path d="M12 20.5s-7.5-4.7-7.5-10.5a4.2 4.2 0 017.5-2.7A4.2 4.2 0 0119.5 10c0 5.8-7.5 10.5-7.5 10.5z"/></svg>';
@@ -2263,7 +2265,7 @@ function renderPetals(type){
   if(type==='none'||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
   for(var i=0;i<20;i++){
     var d=document.createElement('div');d.className='petal-rain';
-    var sz=type==='snow'?14+(i%4)*3:12+(i%5)*3,left=(i*5+((i*17)%9)-4).toFixed(1),dur=(8.5+(i%6)*1.8).toFixed(1)+'s',del=(-((i*1.3)%8)).toFixed(1)+'s',sway=(3.2+(i%4)*0.7).toFixed(1)+'s',drift=((i%2===0?1:-1)*(24+(i%5)*14))+'px',rot=((i%2===0?1:-1)*(260+(i%4)*90))+'deg',col=(type==='snow')?'#ffffff':((i%2===0)?'var(--pink)':'var(--sea)');
+    var sz=(type==='snow'?14+(i%4)*3:12+(i%5)*3)*fallScale/100,left=(i*5+((i*17)%9)-4).toFixed(1),dur=(8.5+(i%6)*1.8).toFixed(1)+'s',del=(-((i*1.3)%8)).toFixed(1)+'s',sway=(3.2+(i%4)*0.7).toFixed(1)+'s',drift=((i%2===0?1:-1)*(24+(i%5)*14))+'px',rot=((i%2===0?1:-1)*(260+(i%4)*90))+'deg',col=(type==='snow')?'#ffffff':((i%2===0)?'var(--pink)':'var(--sea)');
     if(type==='heart'&&i%2===1)col='var(--acc)';
     d.style.cssText='left:'+left+'%;width:'+sz+'px;height:'+sz+'px;--dur:'+dur+';--del:'+del+';--sway:'+sway+';--drift:'+drift+';--rot:'+rot+';--op:'+(0.56+(i%3)*0.12).toFixed(2);
     if(type==='custom'){d.style.width=d.style.height=(sz*1.8)+'px';d.appendChild(effImage(effImg))}else d.innerHTML=effectSvgInner(type,col);layer.appendChild(d);
@@ -2273,13 +2275,17 @@ function effName(t,u){return ['sakura','heart','snow','custom','none'].indexOf(t
 function markEffects(){
   [['effGrid',curEffect],['tapGrid',curTap]].forEach(function(g){[].forEach.call(document.querySelectorAll('#'+g[0]+' .th'),function(b){b.classList.toggle('on',b.dataset.eff===g[1])})});
   [].forEach.call(document.querySelectorAll('#tapModeGrid .th'),function(b){b.classList.toggle('on',b.dataset.mode===tapMode)});
+  $('tapSize').value=tapSize;$('fallSize').value=fallScale;
   syncFollower();
 }
+$('tapSize').oninput=function(){tapSize=+this.value;syncFollower()};
+$('fallSize').oninput=function(){fallScale=+this.value;renderPetals(curEffect)};
+$('tapSize').onchange=$('fallSize').onchange=function(){saveEffect()};
 function syncFollower(){
   if(follower){follower.remove();follower=null}
   if(tapMode!=='single'||curTap==='none')return;
   follower=document.createElement('div');
-  follower.style.cssText='position:fixed;left:0;top:0;width:48px;height:48px;pointer-events:none;z-index:2147483000;display:none;transition:transform .18s ease-out';
+  follower.style.cssText='position:fixed;left:0;top:0;width:'+tapSize+'px;height:'+tapSize+'px;pointer-events:none;z-index:2147483000;display:none;transition:transform .18s ease-out';
   if(curTap==='custom'){var im=effImage(tapImg);im.style.cssText='width:100%;height:100%;object-fit:contain';follower.appendChild(im)}
   else{follower.innerHTML=effectSvgInner(curTap,curTap==='snow'?'#ffffff':'var(--acc)');follower.firstChild.style.cssText='width:100%;height:100%;filter:drop-shadow(0 1px 3px rgba(0,0,0,.25))'}
   document.body.appendChild(follower);
@@ -2287,13 +2293,14 @@ function syncFollower(){
 }
 function moveFollower(x,y,touch){
   fx=x;fy=y;ftouch=touch;if(!follower)return;
-  var off=touch?0:18;follower.style.display='block';
+  var off=touch?0:tapSize/2+8;follower.style.display='block';
   follower.style.transform='translate3d('+(x+off)+'px,'+(y+off)+'px,0) translate(-50%,-50%)';
 }
 ['pointerdown','pointermove'].forEach(function(n){document.addEventListener(n,function(e){if(e.pointerType!=='touch')moveFollower(e.clientX,e.clientY,false)},true)});
 ['touchstart','touchmove'].forEach(function(n){document.addEventListener(n,function(e){var t=e.touches[0];if(t)moveFollower(t.clientX,t.clientY,true)},{capture:true,passive:true})});
 function applyEffect(type,img,tap,tapPic,mode){
   if(mode)tapMode=mode==='single'?'single':'burst';
+  if(+arguments[5]>0)tapSize=+arguments[5];if(+arguments[6]>0)fallScale=+arguments[6];
   var ok=function(u){return u&&/^https:\/\//.test(u)};
   if(ok(img))effImg=img;if(ok(tapPic))tapImg=tapPic;
   curEffect=effName(type,effImg);curTap=effName(tap||type,tapImg);
@@ -2301,7 +2308,7 @@ function applyEffect(type,img,tap,tapPic,mode){
 }
 function saveEffect(){
   if(!store)return toast('เปลี่ยนเอฟเฟคแล้วค่ะ (ยังไม่เชื่อมฐานข้อมูล)');
-  store.doc('site/effect').set({key:'effect',type:curEffect,img:effImg,tap:curTap,tapImg:tapImg,tapMode:tapMode}).then(function(){toast('บันทึกเอฟเฟคแล้วค่ะ')},function(){toast('บันทึกเอฟเฟคไม่สำเร็จ')});
+  store.doc('site/effect').set({key:'effect',type:curEffect,img:effImg,tap:curTap,tapImg:tapImg,tapMode:tapMode,tapSize:tapSize,fallSize:fallScale}).then(function(){toast('บันทึกเอฟเฟคแล้วค่ะ')},function(){toast('บันทึกเอฟเฟคไม่สำเร็จ')});
 }
 [['effGrid',false],['tapGrid',true]].forEach(function(g){
   [].forEach.call(document.querySelectorAll('#'+g[0]+' .th'),function(b){
@@ -2323,7 +2330,7 @@ function saveEffect(){
     toast('กำลังอัปโหลดรูป…');
     try{
       if(f.type!=='image/gif'){
-        var im=await createImageBitmap(f),k=Math.min(1,160/Math.max(im.width,im.height)),c=document.createElement('canvas');
+        var im=await createImageBitmap(f),k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');
         c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
         f=await new Promise(function(ok){c.toBlob(ok,'image/png')});
       }
@@ -2652,7 +2659,7 @@ function applySite(){
   if(chg('highlights'))renderHl();
   if(chg('starColor')&&site.starColor){showStar(site.starColor.color);try{localStorage.setItem('piggypie_quritax_5aa3f_star',site.starColor.color)}catch(e){}}
   if(chg('fonts')&&site.fonts){try{localStorage.setItem('piggypie_quritax_5aa3f_fonts',JSON.stringify(site.fonts))}catch(e){}applyFonts(site.fonts)}
-  if(chg('effect')&&site.effect&&site.effect.type)applyEffect(site.effect.type,site.effect.img,site.effect.tap,site.effect.tapImg||site.effect.img,site.effect.tapMode||'burst');
+  if(chg('effect')&&site.effect&&site.effect.type)applyEffect(site.effect.type,site.effect.img,site.effect.tap,site.effect.tapImg||site.effect.img,site.effect.tapMode||'burst',site.effect.tapSize,site.effect.fallSize);
   if(chg('divider')&&site.divider){applyDivider(site.divider);try{localStorage.setItem('piggypie_quritax_5aa3f_divider',JSON.stringify(site.divider));}catch(e){}}
   if(chg('cardDecos')&&site.cardDecos&&Array.isArray(site.cardDecos.items)){cardDecos=site.cardDecos.items;try{localStorage.setItem('piggypie_quritax_5aa3f_card_decos',JSON.stringify(cardDecos));}catch(e){}renderDecoAdmin();renderCardDecosOnPage();}
   if(chg('bgImg'))applyBgImg(site.bgImg);if(chg('sections')){applySections(site.sections&&site.sections.map);
@@ -2742,7 +2749,7 @@ function burst(x,y,n){
   if(RM||curTap==='none')return;
   if(tapMode==='single'&&n<=8)return;
   for(var i=0;i<n;i++){
-    var own=curTap==='custom',s=own?effImage(tapImg):document.createElementNS('http://www.w3.org/2000/svg','svg');if(own){s.style.width=s.style.height='28px';s.style.margin='-14px';s.style.objectFit='contain'}else s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','pt');
+    var own=curTap==='custom',s=own?effImage(tapImg):document.createElementNS('http://www.w3.org/2000/svg','svg');if(own){s.style.objectFit='contain'}else s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','pt');var px=Math.round(tapSize*(own?.55:.3));s.style.width=s.style.height=px+'px';s.style.margin=(-px/2)+'px';
     s.style.left=x+'px';s.style.top=y+'px';if(curTap==='snow'){s.style.color='#fff';s.style.fill='none'}else if(i%3==1)s.style.fill='var(--sea)';else if(curTap==='heart'&&i%3==2)s.style.fill='var(--acc)';
     if(!own)s.innerHTML=effectBurstPath(curTap);document.body.appendChild(s);
     (function(s,a,d,r){requestAnimationFrame(function(){requestAnimationFrame(function(){s.style.transform='translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d+40)+'px) rotate('+r+'deg)';s.style.opacity='0';})});setTimeout(function(){s.remove()},1000)})(s,Math.random()*6.28,30+Math.random()*(n>8?100:55),Math.random()*360);
